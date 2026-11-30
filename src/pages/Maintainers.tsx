@@ -215,7 +215,7 @@ const Maintainers = () => {
               {columns.map((column) => (
                 <label
                   key={column.id}
-                  className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded"
+                  className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-brand-light rounded"
                   style={{ fontFamily: "Poppins" }}
                 >
                   <input

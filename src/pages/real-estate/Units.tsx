@@ -67,21 +67,6 @@ const Units = () => {
 
   return (
     <div className="space-y-4">
-      {/* Breadcrumb */}
-      <div
-        className="flex items-center gap-2 text-sm"
-        style={{ fontFamily: "Poppins" }}
-      >
-        <span className="text-muted-foreground">Real Estate</span>
-        <span className="text-muted-foreground">/</span>
-        <span
-          className="text-brand-text font-medium"
-          style={{ color: "#f30100" }}
-        >
-          Units
-        </span>
-      </div>
-
       {/* Section Header */}
       <div className="flex items-center justify-between">
         <h2
@@ -157,7 +142,7 @@ const Units = () => {
                     .map((col) => (
                       <label
                         key={col.id}
-                        className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded"
+                        className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-brand-light rounded"
                         style={{ fontFamily: "Poppins" }}
                       >
                         <input
@@ -203,19 +188,19 @@ const Units = () => {
                   style={{ borderColor: "#e3e3e3", borderRadius: "8px" }}
                 >
                   <button
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded"
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded"
                     style={{ fontFamily: "Poppins" }}
                   >
                     Excel
                   </button>
                   <button
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded"
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded"
                     style={{ fontFamily: "Poppins" }}
                   >
                     PDF
                   </button>
                   <button
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded"
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded"
                     style={{ fontFamily: "Poppins" }}
                   >
                     Copy

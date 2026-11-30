@@ -1269,12 +1269,6 @@ export default function Expense() {
 
   return (
     <main className="space-y-9" style={{ fontFamily: "Poppins" }}>
-      <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-xs">
-        <span className="text-[#5f5f5f]">Finance</span>
-        <ChevronDown className="h-4 w-4 -rotate-90 text-[#5f5f5f]" />
-        <span className="text-[#f30100]">Expenses</span>
-      </nav>
-
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-medium leading-7 text-[#393939]">
           Expense List
@@ -1343,7 +1337,7 @@ export default function Expense() {
                 {columns.map((column) => (
                   <label
                     key={column}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-[#5f5f5f] hover:bg-[#fafafa]"
+                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-[#5f5f5f] hover:bg-brand-light"
                   >
                     <input
                       type="checkbox"
@@ -1391,7 +1385,7 @@ export default function Expense() {
                     exportXlsx();
                     setShowExportMenu(false);
                   }}
-                  className="w-full rounded px-3 py-2 text-left text-sm text-[#5f5f5f] hover:bg-[#fafafa]"
+                  className="w-full rounded px-3 py-2 text-left text-sm text-[#5f5f5f] hover:bg-brand-light"
                 >
                   Excel
                 </button>
@@ -1402,7 +1396,7 @@ export default function Expense() {
                     exportPdf();
                     setShowExportMenu(false);
                   }}
-                  className="w-full rounded px-3 py-2 text-left text-sm text-[#5f5f5f] hover:bg-[#fafafa]"
+                  className="w-full rounded px-3 py-2 text-left text-sm text-[#5f5f5f] hover:bg-brand-light"
                 >
                   PDF
                 </button>
@@ -1413,7 +1407,7 @@ export default function Expense() {
                     await copyData();
                     setShowExportMenu(false);
                   }}
-                  className="w-full rounded px-3 py-2 text-left text-sm text-[#5f5f5f] hover:bg-[#fafafa]"
+                  className="w-full rounded px-3 py-2 text-left text-sm text-[#5f5f5f] hover:bg-brand-light"
                 >
                   Copy
                 </button>

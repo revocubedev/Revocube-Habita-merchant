@@ -1,24 +1,24 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import Modal from "@/components/ui/Modal";
+import Select from '@/components/ui/Select';
+import { useState } from 'react';
+import Modal from '@/components/ui/Modal';
 import {
   useUpdateStaffCodeStatus,
   type StaffCodeStatus,
-} from "@/api/api_controllers/staffController";
+} from '@/api/api_controllers/staffController';
 
 const STATUS_OPTIONS: { value: StaffCodeStatus; label: string }[] = [
-  { value: "CHECKED_IN", label: "Check in" },
-  { value: "CHECKED_OUT", label: "Check out" },
+  { value: 'CHECKED_IN', label: 'Check in' },
+  { value: 'CHECKED_OUT', label: 'Check out' },
 ];
 
 const prettyStatus = (status?: string | null) =>
   status
     ? status
         .toLowerCase()
-        .split("_")
+        .split('_')
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ")
-    : "—";
+        .join(' ')
+    : '—';
 
 interface UpdateStaffStatusModalProps {
   isOpen: boolean;
@@ -33,7 +33,7 @@ const UpdateStaffStatusModal = ({
 }: UpdateStaffStatusModalProps) => {
   // Default to the action that makes sense: checked in -> check out, otherwise check in
   const [status, setStatus] = useState<StaffCodeStatus>(
-    staff.status === "CHECKED_IN" ? "CHECKED_OUT" : "CHECKED_IN"
+    staff.status === 'CHECKED_IN' ? 'CHECKED_OUT' : 'CHECKED_IN'
   );
   const { updateStatus, isLoading } = useUpdateStaffCodeStatus(staff.staffCode);
 
@@ -64,14 +64,14 @@ const UpdateStaffStatusModal = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         <p
           className="text-sm"
-          style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
+          style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
         >
-          Change the status for{" "}
-          <span className="font-medium" style={{ color: "#393939" }}>
-            {staff.fullName || "this staff member"}
-          </span>{" "}
-          (code {staff.staffCode}). Current status:{" "}
-          <span className="font-medium" style={{ color: "#393939" }}>
+          Change the status for{' '}
+          <span className="font-medium" style={{ color: '#393939' }}>
+            {staff.fullName || 'this staff member'}
+          </span>{' '}
+          (code {staff.staffCode}). Current status:{' '}
+          <span className="font-medium" style={{ color: '#393939' }}>
             {prettyStatus(staff.status)}
           </span>
           .
@@ -81,20 +81,20 @@ const UpdateStaffStatusModal = ({
           <label
             htmlFor="staff-status"
             className="block text-sm font-medium mb-2"
-            style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
+            style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
           >
             Status
           </label>
           <div className="relative">
-            <select
+            <Select
               id="staff-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as StaffCodeStatus)}
               className="w-full px-4 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-[#f30100]/20 appearance-none"
               style={{
-                fontFamily: "Poppins",
-                borderColor: "#e3e3e3",
-                height: "48px",
+                fontFamily: 'Poppins',
+                borderColor: '#e3e3e3',
+                height: '48px',
               }}
             >
               {STATUS_OPTIONS.map((option) => (
@@ -102,8 +102,7 @@ const UpdateStaffStatusModal = ({
                   {option.label}
                 </option>
               ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            </Select>
           </div>
         </div>
 
@@ -114,11 +113,11 @@ const UpdateStaffStatusModal = ({
             disabled={isLoading}
             className="px-4 py-2 text-sm border transition-colors hover:bg-muted disabled:opacity-60"
             style={{
-              fontFamily: "Poppins",
-              borderRadius: "8px",
-              borderColor: "#e3e3e3",
-              color: "#4c4c4c",
-              backgroundColor: "transparent",
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              borderColor: '#e3e3e3',
+              color: '#4c4c4c',
+              backgroundColor: 'transparent',
             }}
           >
             Cancel
@@ -128,13 +127,13 @@ const UpdateStaffStatusModal = ({
             disabled={!canSubmit}
             className="px-4 py-2 text-sm text-white transition-colors disabled:opacity-60"
             style={{
-              fontFamily: "Poppins",
-              borderRadius: "8px",
-              backgroundColor: "#f30100",
-              border: "none",
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              backgroundColor: '#f30100',
+              border: 'none',
             }}
           >
-            {isLoading ? "Updating..." : "Update Status"}
+            {isLoading ? 'Updating...' : 'Update Status'}
           </button>
         </div>
       </form>

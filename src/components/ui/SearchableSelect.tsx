@@ -199,7 +199,7 @@ const SearchableSelect = ({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(row.value)}
                 className={`cursor-pointer px-4 py-2 text-sm ${
-                  index === active ? "bg-[#fafafa]" : ""
+                  index === active ? "bg-brand-light" : ""
                 } ${row.value === value ? "font-medium" : ""} ${
                   row.value === "" ? "text-[#727272]" : "text-[#4c4c4c]"
                 }`}

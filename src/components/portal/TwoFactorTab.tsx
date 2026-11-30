@@ -91,21 +91,6 @@ const TwoFactorTab = () => {
       className="bg-card border border-border rounded-lg p-6"
       style={{ borderColor: "#e3e3e3", borderRadius: "12px", border: "none" }}
     >
-      {/* Breadcrumb */}
-      <div
-        className="flex items-center gap-2 text-sm mb-6"
-        style={{ fontFamily: "Poppins" }}
-      >
-        <span className="text-muted-foreground">Settings</span>
-        <span className="text-muted-foreground">{">"}</span>
-        <span
-          className="text-brand-text font-medium"
-          style={{ color: "#f30100" }}
-        >
-          Two-Factor Authentication
-        </span>
-      </div>
-
       <div className="mb-6 text-sm" style={{ fontFamily: "Poppins" }} aria-live="polite">
         {statusLoading ? (
           <p className="flex items-center gap-2 text-muted-foreground">

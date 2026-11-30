@@ -213,7 +213,7 @@ const LoggedHistory = () => {
                   {columns.map((col) => (
                     <label
                       key={col.id}
-                      className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded"
+                      className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-brand-light rounded"
                       style={{ fontFamily: 'Poppins' }}
                     >
                       <input
@@ -260,7 +260,7 @@ const LoggedHistory = () => {
                   <button
                     onClick={exportCsv}
                     disabled={filtered.length === 0}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded disabled:opacity-50"
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded disabled:opacity-50"
                     style={{ fontFamily: 'Poppins' }}
                   >
                     CSV
@@ -268,7 +268,7 @@ const LoggedHistory = () => {
                   <button
                     onClick={copyRows}
                     disabled={filtered.length === 0}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded disabled:opacity-50"
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded disabled:opacity-50"
                     style={{ fontFamily: 'Poppins' }}
                   >
                     Copy

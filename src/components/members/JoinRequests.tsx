@@ -1,9 +1,7 @@
 import LoadingState from '@/components/ui/LoadingState';
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { estatePath } from "@/lib/estateRoutes";
 import { Check, X, LogOut, Eye } from "lucide-react";
 import RowActionsMenu, { RowAction } from "@/components/ui/RowActionsMenu";
 import {
@@ -184,13 +182,12 @@ const RequestAction = ({ request, onView }: RequestActionProps) => {
           <Button
             type="button"
             isLoading={isSubmitting}
-            className={actionType === "MOVE_OUT" ? "bg-brand-text text-white hover:bg-brand-text/90" : undefined}
-            disabled={!actionType || isSubmitting}
-            variant={
-              actionType === "REJECT" || actionType === "MOVE_OUT"
-                ? "outline"
-                : "primary"
+            className={
+              actionType === "APPROVE"
+                ? "bg-green-600 text-white hover:bg-green-700"
+                : "bg-brand-text text-white hover:bg-brand-text/90"
             }
+            disabled={!actionType || isSubmitting}
             onClick={confirm}
           >
             {actionType ? actionDetails[actionType].button : "Confirm"}
@@ -202,8 +199,6 @@ const RequestAction = ({ request, onView }: RequestActionProps) => {
 };
 
 const JoinRequests = () => {
-  const { estateCode = "" } = useParams();
-
   const { items, pagination, isLoading, isError } = useGetEstateJoinRequests();
 
   const [search, setSearch] = useState("");
@@ -226,13 +221,6 @@ const JoinRequests = () => {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link
-            to={estatePath(estateCode, "/members")}
-            className="mb-2 block text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← Members
-          </Link>
-
           <h2 className="text-base font-medium text-foreground">
             Estate Join Requests
           </h2>

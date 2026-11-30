@@ -44,7 +44,7 @@ const relationName = (
 };
 
 type ActionStatus = {
-  phase: "pending" | "success" | "error";
+  phase: "success" | "error";
   message: string;
 };
 
@@ -64,11 +64,9 @@ const backendStatus = (member: Member): ActionStatus => {
 /** Each menu uses the row's member.id for all membership-state requests. */
 const MemberActions = ({
   memberId,
-  onStatusChange,
   onView,
 }: {
   memberId: string;
-  onStatusChange: (memberId: string, status: ActionStatus) => void;
   onView: () => void;
 }) => {
   const remove = useRemoveEstateMember(memberId);
@@ -84,21 +82,15 @@ const MemberActions = ({
   const run = async (
     action: () => Promise<unknown>,
     label: string,
-    successLabel: string,
     close: () => void,
     confirm = false
   ) => {
     if (confirm && !(await confirmAction(`${label} this member?`))) return;
     close();
-    onStatusChange(memberId, { phase: "pending", message: label });
     try {
       await action();
-      onStatusChange(memberId, { phase: "success", message: successLabel });
-    } catch (error) {
-      onStatusChange(memberId, {
-        phase: "error",
-        message: error instanceof Error ? error.message : "Action failed",
-      });
+    } catch {
+      // The API manager displays the error; keep the persisted member status.
     }
   };
 
@@ -127,7 +119,6 @@ const MemberActions = ({
               run(
                 suspend.suspendEstateMember,
                 "Suspending",
-                "Suspended",
                 close,
                 true
               )
@@ -142,7 +133,6 @@ const MemberActions = ({
               run(
                 unsuspend.unsuspendEstateMember,
                 "Unsuspending",
-                "Active",
                 close
               )
             }
@@ -153,7 +143,7 @@ const MemberActions = ({
           <RowAction
             disabled={isBusy}
             onClick={() =>
-              run(restore.restoreEstateMember, "Restoring", "Active", close)
+              run(restore.restoreEstateMember, "Restoring", close)
             }
           >
             <img src="/assets/view.svg" alt="" width={16} height={16} />
@@ -163,7 +153,7 @@ const MemberActions = ({
             danger
             disabled={isBusy}
             onClick={() =>
-              run(remove.removeEstateMember, "Removing", "Removed", close, true)
+              run(remove.removeEstateMember, "Removing", close, true)
             }
           >
             <img src="/assets/delete.svg" alt="" width={16} height={16} />
@@ -193,9 +183,6 @@ const Members = () => {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [memberStatuses, setMemberStatuses] = useState<
-    Record<string, ActionStatus>
-  >({});
   const { data, isLoading, isError } = useGetMembers({
     page: currentPage,
     perPage: pageSize,
@@ -256,9 +243,7 @@ const Members = () => {
         return relationName(member.units);
 
       case "Status":
-        return (
-          memberStatuses[member.id]?.message ?? backendStatus(member).message
-        );
+        return backendStatus(member).message;
 
       default:
         return "—";
@@ -501,7 +486,11 @@ const Members = () => {
         >
           Members List
         </h2>
-        <Button variant="outline" onClick={() => navigate("join-requests")}>
+        <Button
+          variant="outline"
+          className="border-brand-text"
+          onClick={() => navigate("join-requests")}
+        >
           Join Requests
         </Button>
       </div>
@@ -553,7 +542,7 @@ const Members = () => {
                   {columns.map((col) => (
                     <label
                       key={col.id}
-                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted"
+                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-brand-light"
                       style={{ fontFamily: "Poppins" }}
                     >
                       <input
@@ -609,7 +598,7 @@ const Members = () => {
                   <button
                     type="button"
                     onClick={exportExcel}
-                    className="w-full rounded px-3 py-2 text-left text-sm hover:bg-muted"
+                    className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light"
                     style={{ fontFamily: "Poppins" }}
                   >
                     Excel
@@ -618,7 +607,7 @@ const Members = () => {
                   <button
                     type="button"
                     onClick={exportPDF}
-                    className="w-full rounded px-3 py-2 text-left text-sm hover:bg-muted"
+                    className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light"
                     style={{ fontFamily: "Poppins" }}
                   >
                     PDF
@@ -627,7 +616,7 @@ const Members = () => {
                   <button
                     type="button"
                     onClick={copyMembers}
-                    className="w-full rounded px-3 py-2 text-left text-sm hover:bg-muted"
+                    className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light"
                     style={{ fontFamily: "Poppins" }}
                   >
                     Copy
@@ -726,15 +715,12 @@ const Members = () => {
                       )}
                       {visibleColumns.includes("Status") &&
                         (() => {
-                          const status =
-                            memberStatuses[member.id] ?? backendStatus(member);
+                          const status = backendStatus(member);
                           return (
                             <TableCell className="px-6">
                               <span
                                 className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                                  status.phase === "pending"
-                                    ? "bg-blue-50 text-blue-700"
-                                    : status.phase === "error"
+                                  status.phase === "error"
                                     ? "bg-red-50 text-red-600"
                                     : "bg-green-50 text-green-700"
                                 }`}
@@ -749,12 +735,6 @@ const Members = () => {
                           <MemberActions
                             memberId={member.id}
                             onView={() => setSelectedMemberId(member.id)}
-                            onStatusChange={(id, status) =>
-                              setMemberStatuses((current) => ({
-                                ...current,
-                                [id]: status,
-                              }))
-                            }
                           />
                         </TableCell>
                       )}

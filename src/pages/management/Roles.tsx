@@ -162,7 +162,7 @@ const Roles = () => {
                           }}
                         >
                           <button
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2"
+                            className="w-full px-3 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2"
                             style={{ fontFamily: 'Poppins' }}
                             onClick={() => {
                               setActionMenuId(null);
@@ -173,7 +173,7 @@ const Roles = () => {
                             Edit
                           </button>
                           <button
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 text-danger"
+                            className="w-full px-3 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2 text-danger"
                             style={{ fontFamily: 'Poppins', color: '#f30100' }}
                             onClick={() => {
                               setActionMenuId(null);

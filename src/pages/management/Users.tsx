@@ -178,7 +178,7 @@ const Users = () => {
               {columns.map((col) => (
                 <label
                   key={col.id}
-                  className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded"
+                  className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-brand-light rounded"
                   style={{ fontFamily: 'Poppins' }}
                 >
                   <input
@@ -223,7 +223,7 @@ const Users = () => {
               {['Excel', 'PDF', 'Copy'].map((label) => (
                 <button
                   key={label}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded"
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded"
                   style={{ fontFamily: 'Poppins' }}
                 >
                   {label}

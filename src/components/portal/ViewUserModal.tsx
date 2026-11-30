@@ -1,3 +1,4 @@
+import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import LoadingState from '@/components/ui/LoadingState';
 import Modal from '@/components/ui/Modal';
 import { useGetUser, extractUser } from '@/api/api_controllers/userController';
@@ -112,20 +113,7 @@ const ViewUserModal = ({ isOpen, onClose, userId }: ViewUserModalProps) => {
       )}
 
       <div className="flex justify-end pt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-2 text-sm border transition-colors hover:bg-muted"
-          style={{
-            fontFamily: 'Poppins',
-            borderRadius: '8px',
-            borderColor: '#e3e3e3',
-            color: '#4c4c4c',
-            backgroundColor: 'transparent',
-          }}
-        >
-          Close
-        </button>
+        <ModalCloseButton onClick={onClose} />
       </div>
     </Modal>
   );
