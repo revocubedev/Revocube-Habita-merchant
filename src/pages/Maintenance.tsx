@@ -860,7 +860,7 @@ const Maintenance = () => {
           onSubmit={handleCreateRepair}
           isSubmitting={isCreating}
           members={members}
-          properties={properties}
+          properties={properties}Updating the Ui
           units={units}
           maintainers={maintainers}
           issueTypes={issueTypes}
