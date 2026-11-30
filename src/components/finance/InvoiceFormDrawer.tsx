@@ -125,6 +125,18 @@ export default function InvoiceFormDrawer({
       form.propertyIds?.includes(u.propertyId)
   );
 
+  const propertyNameForUnit = (unit: (typeof units)[number]) =>
+    properties.find((property) => property.id === unit.propertyId)?.name ||
+    unitQuery.units.find((option) => option.id === unit.id)?.property?.name || '';
+  const filteredProperties = properties.filter((property) =>
+    property.name.toLowerCase().includes(propertySearch.trim().toLowerCase())
+  );
+  const filteredUnits = eligibleUnits.filter((unit) =>
+    `${propertyNameForUnit(unit)} ${unit.name}`
+      .toLowerCase()
+      .includes(unitSearch.trim().toLowerCase())
+  );
+
   const toggle = (key: 'propertyIds' | 'unitIds', id: string) => {
     setForm((f) => {
       const selectedIds =
@@ -320,12 +332,7 @@ export default function InvoiceFormDrawer({
                     </Button>
                   )}
 
-                  {properties
-                    .filter((p) =>
-                      p.name
-                        .toLowerCase()
-                        .includes(propertySearch.toLowerCase())
-                    )
+                  {filteredProperties
                     .map((p) => (
                       <label
                         className="flex items-center gap-2 text-sm"
@@ -344,9 +351,9 @@ export default function InvoiceFormDrawer({
                       </label>
                     ))}
 
-                  {!propertyQuery.isLoading && !properties.length && (
+                  {!propertyQuery.isLoading && !filteredProperties.length && (
                     <p className="text-sm text-muted-foreground">
-                      No properties available.
+                      {properties.length ? 'No properties match your search.' : 'No properties available.'}
                     </p>
                   )}
                 </div>
@@ -396,10 +403,7 @@ export default function InvoiceFormDrawer({
                     </Button>
                   )}
 
-                  {eligibleUnits
-                    .filter((u) =>
-                      u.name.toLowerCase().includes(unitSearch.toLowerCase())
-                    )
+                  {filteredUnits
                     .map((u) => (
                       <label
                         className="flex items-center gap-2 text-sm"
@@ -414,14 +418,14 @@ export default function InvoiceFormDrawer({
                           }
                           onChange={() => toggle('unitIds', u.id)}
                         />
-                        {properties.find((p) => p.id === u.propertyId)?.name} ·{' '}
+                        {propertyNameForUnit(u)} ·{' '}
                         {u.name}
                       </label>
                     ))}
 
-                  {!unitQuery.isLoading && !eligibleUnits.length && (
+                  {!unitQuery.isLoading && !filteredUnits.length && (
                     <p className="text-sm text-muted-foreground">
-                      No units available for this selection.
+                      {eligibleUnits.length ? 'No units match your search.' : 'No units available for this selection.'}
                     </p>
                   )}
                 </div>

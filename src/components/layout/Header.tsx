@@ -124,7 +124,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
               >
                 <button
                   onClick={handleLogout}
-                  className="w-full px-4 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
                   style={{ fontFamily: 'Poppins' }}
                 >
                   <LogOut className="w-4 h-4" />

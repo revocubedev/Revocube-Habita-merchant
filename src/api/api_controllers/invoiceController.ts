@@ -122,6 +122,7 @@ export function useInvoiceUnitOptions(enabled = true) {
       id: string;
       name: string;
       propertyId: string;
+      property?: { id: string; name: string };
     }[],
   };
 }

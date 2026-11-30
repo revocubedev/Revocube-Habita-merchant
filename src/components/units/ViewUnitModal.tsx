@@ -1,3 +1,4 @@
+import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import Modal, { Field, inputCls } from "@/components/ui/Modal";
 import type { Unit } from "@/api/api_controllers/unitController";
 
@@ -176,13 +177,7 @@ const ViewUnitModal = ({ isOpen, onClose, unit }: ViewUnitModalProps) => {
         </div>
 
         <div className="sm:col-span-2 sticky bottom-0 flex justify-end border-t border-border bg-card py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-border px-6 py-2.5 text-sm font-medium"
-          >
-            Close
-          </button>
+          <ModalCloseButton onClick={onClose} />
         </div>
       </div>
     </Modal>

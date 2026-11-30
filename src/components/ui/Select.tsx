@@ -243,14 +243,15 @@ export default function Select({
                 onMouseMove={() => !option.disabled && setActive(index)}
                 className={cn(
                   'flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm text-foreground',
-                  active === index && !option.disabled && 'bg-muted',
                   nativeRef.current?.value === option.value &&
                     option.value !== '' &&
                     !option.disabled &&
-                    'bg-brand-light font-medium text-brand-dark',
+                    'font-medium text-brand-dark',
                   (option.disabled || option.value === '') &&
                     'text-muted-foreground',
-                  option.disabled && 'cursor-not-allowed'
+                  option.disabled && 'cursor-not-allowed',
+                  !option.disabled && 'hover:bg-brand-light',
+                  active === index && !option.disabled && 'bg-brand-light'
                 )}
               >
                 <span>{option.label}</span>

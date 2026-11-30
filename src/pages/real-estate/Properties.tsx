@@ -157,41 +157,25 @@ function PropertyForm({
           ),
         ];
     const controlClass =
-      'h-12 border-[#eaeaea] bg-white px-5 pr-12 text-base leading-[1.4] text-[#4c4c4c] placeholder:text-[#a1a1a1]';
-    const arrow = (visible = false) => (
-      <img
-        src={
-          visible
-            ? '/assets/property-create-chevron.svg'
-            : '/assets/property-create-field-arrow.svg'
-        }
-        alt=""
-        width={18}
-        height={18}
-        className="pointer-events-none absolute right-5 top-[15px]"
-      />
-    );
+      'h-12 border-border bg-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-text focus:ring-brand-text/20';
     const locationField = (
       key: keyof typeof location,
       label: string,
-      placeholder: string,
-      country = false
+      placeholder: string
     ) => (
       <Field label={label}>
         <div className="relative">
           <Input
             value={location[key]}
             placeholder={placeholder}
-            list={country ? 'property-countries' : undefined}
             onChange={(event) =>
               setLocation((previous) => ({
                 ...previous,
                 [key]: event.target.value,
               }))
             }
-            className={`${controlClass} [&::-webkit-calendar-picker-indicator]:opacity-0`}
+            className={controlClass}
           />
-          {arrow(country)}
         </div>
       </Field>
     );
@@ -206,7 +190,7 @@ function PropertyForm({
           disabled={busy}
           className="[&_label>span]:mb-2 [&_label>span]:text-sm [&_label>span]:font-medium [&_label>span]:leading-5 [&_label>span]:text-[#4c4c4c]"
         >
-          <h3 className="mb-8 text-base font-medium leading-[22px] text-[#393939]">
+          <h3 className="mb-5 text-base font-medium leading-[22px] text-[#393939]">
             Property Details
           </h3>
           <div className="space-y-5">
@@ -250,29 +234,22 @@ function PropertyForm({
                     onChange={(event) => setName(event.target.value)}
                     className={controlClass}
                   />
-                  {arrow()}
                 </div>
               </Field>
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {locationField('country', 'Country', 'Select country', true)}
-              {locationField('state', 'State', 'Select state')}
+              {locationField('country', 'Country', 'Enter country')}
+              {locationField('state', 'State', 'Enter state')}
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {locationField('city', 'City', 'Select city')}
-              {locationField('zipCode', 'Zip Code', 'Enter Zipcode')}
+              {locationField('city', 'City', 'Enter city')}
+              {locationField('zipCode', 'Zip Code', 'Enter zip code')}
             </div>
-            <div
-              className={
-                editing
-                  ? 'grid grid-cols-1 gap-5'
-                  : 'grid grid-cols-1 gap-5 sm:grid-cols-2'
-              }
-            >
+            <div>
               {locationField('address', 'Address', 'Enter address')}
             </div>
             <label className="block">
-              <span className="!mb-5 block !text-base !leading-[22px] !text-[#393939]">
+              <span className="mb-2 block text-sm font-medium text-foreground">
                 Thumbnail Image
               </span>
               <FileUpload
@@ -288,20 +265,13 @@ function PropertyForm({
                   value={description}
                   placeholder="Enter property description"
                   onChange={(event) => setDescription(event.target.value)}
-                  className="block h-[126px] w-full resize-none rounded-lg border border-[#eaeaea] bg-white px-5 py-3 pr-12 text-base leading-[1.4] text-[#4c4c4c] placeholder:text-[#a1a1a1] focus:outline-none focus:ring-2 focus:ring-brand-text/20"
-                />
-                <img
-                  src="/assets/property-create-field-arrow.svg"
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="pointer-events-none absolute right-5 top-3"
+                  className={`${inputCls} min-h-28 resize-y`}
                 />
               </div>
             </Field>
           </div>
-          <label className="mt-16 block">
-            <span className="!mb-8 block !text-base !leading-[22px] !text-[#393939]">
+          <label className="mt-5 block">
+            <span className="mb-2 block text-sm font-medium text-foreground">
               Add Property Image
             </span>
             <FileUpload
@@ -350,26 +320,19 @@ function PropertyForm({
               ))}
             </div>
           )}
-          <datalist id="property-countries">
-            <option value="Nigeria" />
-          </datalist>
         </fieldset>
-        <div
-          className={`mt-12 flex justify-end ${
-            editing ? 'sm:mt-[203px]' : 'sm:mt-[217px]'
-          }`}
-        >
+        <div className="mt-6 flex justify-end border-t border-border pt-4">
           <Button
             type="submit"
             disabled={busy}
-            className="h-[35px] w-[168px] bg-brand-text px-[15px] py-[5px] font-['Plus_Jakarta_Sans'] text-sm font-semibold leading-[26px] text-white hover:bg-brand-text/90"
+            className="bg-brand-text text-white hover:bg-brand-text/90"
           >
             {busy
               ? editing
                 ? 'Saving...'
                 : 'Adding...'
               : editing
-                ? 'Edit Property'
+                ? 'Save Changes'
                 : 'Add Property'}
           </Button>
         </div>
@@ -535,20 +498,10 @@ function PropertyModal({
       }
       bodyClassName={
         mode !== 'view'
-          ? 'relative bg-white px-5 pb-8 pt-[35px] sm:px-8'
+          ? 'bg-card px-5 py-6 sm:px-6'
           : undefined
       }
     >
-      {mode !== 'view' && (
-        <div className="pointer-events-none absolute right-0 top-[376.76px] h-[69.418px] w-[16.04px] overflow-hidden">
-          <img
-            src="/assets/property-create-edge.svg"
-            alt=""
-            width={32}
-            height={32}
-          />
-        </div>
-      )}
       {mode !== 'create' && detail.isLoading && (
         <p role="status" className="text-sm">
           <LoadingState label="Loading property..." />

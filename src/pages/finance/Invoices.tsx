@@ -285,7 +285,7 @@ const Invoices = () => {
                 {COLUMNS.map((column) => (
                   <label
                     key={column}
-                    className="flex items-center gap-2 text-sm p-2 hover:bg-muted/50 rounded cursor-pointer"
+                    className="flex items-center gap-2 text-sm p-2 hover:bg-brand-light rounded cursor-pointer"
                   >
                     <input
                       type="checkbox"

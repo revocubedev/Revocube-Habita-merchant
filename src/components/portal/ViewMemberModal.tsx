@@ -1,3 +1,4 @@
+import ModalCloseButton from '@/components/ui/ModalCloseButton';
 import { useGetMemberById } from "@/api/api_controllers/members";
 import Modal, { Field, inputCls } from "@/components/ui/Modal";
 import type { Member } from "@/api/api_controllers/members";
@@ -172,13 +173,7 @@ const ViewMemberModal = ({
           </section>
 
           <div className="sticky bottom-0 flex justify-end border-t border-border bg-card py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border text-white bg-red-500 border-border px-6 py-2.5 text-sm font-medium"
-            >
-              Close
-            </button>
+            <ModalCloseButton onClick={onClose} />
           </div>
         </div>
       )}

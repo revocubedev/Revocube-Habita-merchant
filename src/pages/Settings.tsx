@@ -175,20 +175,6 @@ const Settings = () => {
                 border: 'none',
               }}
             >
-              <div
-                className="flex items-center gap-2 text-sm mb-6"
-                style={{ fontFamily: 'Poppins' }}
-              >
-                <span className="text-muted-foreground">Settings</span>
-                <span className="text-muted-foreground">{'>'}</span>
-                <span
-                  className="text-brand-text font-medium"
-                  style={{ color: '#f30100' }}
-                >
-                  Admin Management
-                </span>
-              </div>
-
               <h2
                 className="text-base font-medium mb-6"
                 style={{ fontFamily: 'Poppins', color: '#393939' }}

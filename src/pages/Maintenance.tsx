@@ -396,7 +396,7 @@ const Maintenance = () => {
                     (column) => (
                       <label
                         key={column.id}
-                        className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted"
+                        className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-brand-light"
                         style={FONT}
                       >
                         <input
@@ -444,7 +444,7 @@ const Maintenance = () => {
                         setStatusFilter(option.value);
                         setShowFilterMenu(false);
                       }}
-                      className="w-full rounded px-3 py-2 text-left text-sm hover:bg-muted"
+                      className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light"
                       style={FONT}
                     >
                       {option.label}
@@ -476,7 +476,7 @@ const Maintenance = () => {
                     <button
                       key={format}
                       type="button"
-                      className="w-full rounded px-3 py-2 text-left text-sm hover:bg-muted"
+                      className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light"
                       style={FONT}
                       onClick={() =>
                         toast.info(`${format} export is not connected yet.`)

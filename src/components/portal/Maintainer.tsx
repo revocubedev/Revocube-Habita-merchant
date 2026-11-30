@@ -1,6 +1,7 @@
-import { Mail, Phone, CalendarDays, Wrench, UserRound } from "lucide-react";
-import Modal from "@/components/ui/Modal";
-import type { Maintainer } from "@/api/api_controllers/maintainerController";
+import ModalCloseButton from '@/components/ui/ModalCloseButton';
+import { Mail, Phone, CalendarDays, Wrench, UserRound } from 'lucide-react';
+import Modal from '@/components/ui/Modal';
+import type { Maintainer } from '@/api/api_controllers/maintainerController';
 
 interface MaintainerViewModalProps {
   isOpen: boolean;
@@ -9,16 +10,16 @@ interface MaintainerViewModalProps {
 }
 
 const formatDate = (value?: string) => {
-  if (!value) return "—";
+  if (!value) return '—';
 
   const date = new Date(value);
 
   return isNaN(date.getTime())
     ? value
-    : date.toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
+    : date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
       });
 };
 
@@ -39,7 +40,7 @@ const DetailItem = ({
     <div className="min-w-0">
       <p className="text-xs text-gray-400 mb-1">{label}</p>
       <p className="text-sm font-medium text-gray-700 break-words">
-        {value || "—"}
+        {value || '—'}
       </p>
     </div>
   </div>
@@ -81,8 +82,8 @@ const MaintainerViewModal = ({
           <h3 className="text-lg font-semibold text-gray-800">{fullName}</h3>
 
           <span className="mt-2 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600">
-            {maintainer.maintainerTypeNew?.value?.replace(/_/g, " ") ||
-              "Maintainer"}
+            {maintainer.maintainerTypeNew?.value?.replace(/_/g, ' ') ||
+              'Maintainer'}
           </span>
         </div>
 
@@ -108,7 +109,7 @@ const MaintainerViewModal = ({
             <DetailItem
               icon={Wrench}
               label="Maintainer Type"
-              value={maintainer.maintainerTypeNew?.value?.replace(/_/g, " ")}
+              value={maintainer.maintainerTypeNew?.value?.replace(/_/g, ' ')}
             />
           </div>
         </div>
@@ -136,14 +137,7 @@ const MaintainerViewModal = ({
 
         {/* Footer */}
         <div className="flex justify-end pt-3 border-t border-gray-100">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2 text-sm text-white rounded-lg"
-            style={{ backgroundColor: "#f30100", fontFamily: "Poppins" }}
-          >
-            Close
-          </button>
+          <ModalCloseButton onClick={onClose} />
         </div>
       </div>
     </Modal>

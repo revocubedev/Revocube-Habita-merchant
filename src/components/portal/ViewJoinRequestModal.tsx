@@ -1,6 +1,7 @@
-import { useEffect, type ElementType } from "react";
+import ModalCloseButton from '@/components/ui/ModalCloseButton';
+import type { ElementType } from "react";
+import Modal from "@/components/ui/Modal";
 import {
-  X,
   UserRound,
   Mail,
   Phone,
@@ -77,8 +78,8 @@ const DetailItem = ({
   label: string;
   value?: string | null;
 }) => (
-  <div className="flex items-start gap-3">
-    <div className="mt-0.5 rounded-lg bg-gray-100 p-2 text-gray-500">
+  <div className="flex min-w-0 items-start gap-3">
+    <div className="mt-0.5 shrink-0 rounded-lg bg-gray-100 p-2 text-gray-500">
       <Icon size={17} />
     </div>
 
@@ -96,189 +97,147 @@ export default function ViewJoinRequestModal({
   onClose,
   request,
 }: ViewJoinRequestModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    window.addEventListener("keydown", handleEscape);
-
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [isOpen, onClose]);
-
   if (!isOpen || !request) return null;
 
   const applicant = request.user;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="lg"
+      bodyClassName="p-0"
+      title={
+        <>
+          <span className="block text-lg">Join Request Details</span>
+          <span className="mt-1 block text-sm font-normal text-gray-500">
+            View applicant and request information
+          </span>
+        </>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="view-request-title"
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl"
-      >
-        {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-5">
-          <div>
-            <h2
-              id="view-request-title"
-              className="text-lg font-semibold text-gray-900"
-            >
-              Join Request Details
-            </h2>
+      <div className="space-y-6 p-6">
+        {/* Applicant */}
+        <section>
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900">
+              Applicant Information
+            </h3>
 
-            <p className="mt-1 text-sm text-gray-500">
-              View applicant and request information
-            </p>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(
+                request.status
+              )}`}
+            >
+              {request.status.replace(/_/g, " ")}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
-            aria-label="Close modal"
-          >
-            <X size={20} />
-          </button>
-        </div>
+          <div className="grid grid-cols-1 gap-5 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">
+            <DetailItem
+              icon={UserRound}
+              label="Full Name"
+              value={applicant?.fullName}
+            />
 
-        <div className="space-y-6 p-6">
-          {/* Applicant */}
-          <section>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-gray-900">
-                Applicant Information
-              </h3>
+            <DetailItem
+              icon={Mail}
+              label="Email Address"
+              value={applicant?.email}
+            />
 
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(
-                  request.status
-                )}`}
-              >
-                {request.status.replace(/_/g, " ")}
-              </span>
-            </div>
+            <DetailItem
+              icon={Phone}
+              label="Phone Number"
+              value={applicant?.phoneNumber}
+            />
 
-            <div className="grid grid-cols-1 gap-5 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">
-              <DetailItem
-                icon={UserRound}
-                label="Full Name"
-                value={applicant?.fullName}
-              />
+            <DetailItem
+              icon={MapPin}
+              label="Residential Address"
+              value={applicant?.address}
+            />
 
-              <DetailItem
-                icon={Mail}
-                label="Email Address"
-                value={applicant?.email}
-              />
+            <DetailItem
+              icon={UserRound}
+              label="Occupation"
+              value={applicant?.occupation}
+            />
+          </div>
+        </section>
 
-              <DetailItem
-                icon={Phone}
-                label="Phone Number"
-                value={applicant?.phoneNumber}
-              />
+        {/* Request Information */}
+        <section>
+          <h3 className="mb-4 text-sm font-semibold text-gray-900">
+            Request Information
+          </h3>
 
-              <DetailItem
-                icon={MapPin}
-                label="Residential Address"
-                value={applicant?.address}
-              />
+          <div className="grid grid-cols-1 gap-5 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">
+            <DetailItem
+              icon={Building2}
+              label="Requested Unit ID"
+              value={request.unitApartmentId}
+            />
 
-              <DetailItem
-                icon={UserRound}
-                label="Occupation"
-                value={applicant?.occupation}
-              />
-            </div>
-          </section>
+            <DetailItem
+              icon={CalendarDays}
+              label="Request Date"
+              value={formatDate(request.createdAt)}
+            />
 
-          {/* Request Information */}
-          <section>
-            <h3 className="mb-4 text-sm font-semibold text-gray-900">
-              Request Information
-            </h3>
+            <DetailItem
+              icon={Clock}
+              label="Last Updated"
+              value={formatDate(request.updatedAt)}
+            />
 
-            <div className="grid grid-cols-1 gap-5 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">
-              <DetailItem
-                icon={Building2}
-                label="Requested Unit ID"
-                value={request.unitApartmentId}
-              />
+            <DetailItem
+              icon={FileText}
+              label="Request ID"
+              value={request.id}
+            />
+          </div>
+        </section>
 
-              <DetailItem
-                icon={CalendarDays}
-                label="Request Date"
-                value={formatDate(request.createdAt)}
-              />
+        {/* Notes */}
+        <section>
+          <h3 className="mb-3 text-sm font-semibold text-gray-900">
+            Applicant's Notes
+          </h3>
 
-              <DetailItem
-                icon={Clock}
-                label="Last Updated"
-                value={formatDate(request.updatedAt)}
-              />
+          <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
+              {request.notes || "No additional notes provided."}
+            </p>
+          </div>
+        </section>
 
-              <DetailItem
-                icon={FileText}
-                label="Request ID"
-                value={request.id}
-              />
-            </div>
-          </section>
+        {/* Review Information */}
+        <section>
+          <h3 className="mb-4 text-sm font-semibold text-gray-900">
+            Review Information
+          </h3>
 
-          {/* Notes */}
-          <section>
-            <h3 className="mb-3 text-sm font-semibold text-gray-900">
-              Applicant's Notes
-            </h3>
+          <div className="grid grid-cols-1 gap-5 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">
+            <DetailItem
+              icon={BadgeCheck}
+              label="Reviewed By"
+              value={request.reviewedBy}
+            />
 
-            <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
-                {request.notes || "No additional notes provided."}
-              </p>
-            </div>
-          </section>
-
-          {/* Review Information */}
-          <section>
-            <h3 className="mb-4 text-sm font-semibold text-gray-900">
-              Review Information
-            </h3>
-
-            <div className="grid grid-cols-1 gap-5 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">
-              <DetailItem
-                icon={BadgeCheck}
-                label="Reviewed By"
-                value={request.reviewedBy}
-              />
-
-              <DetailItem
-                icon={CalendarDays}
-                label="Reviewed At"
-                value={formatDate(request.reviewedAt)}
-              />
-            </div>
-          </section>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-end border-t border-gray-100 px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg bg-[#F30100] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700"
-          >
-            Close
-          </button>
-        </div>
+            <DetailItem
+              icon={CalendarDays}
+              label="Reviewed At"
+              value={formatDate(request.reviewedAt)}
+            />
+          </div>
+        </section>
       </div>
-    </div>
+
+      {/* Footer */}
+      <div className="flex justify-end border-t border-gray-100 px-6 py-4">
+        <ModalCloseButton onClick={onClose} />
+      </div>
+    </Modal>
   );
 }
