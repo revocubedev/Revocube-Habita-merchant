@@ -36,6 +36,7 @@ import LoggedHistory from './pages/management/LoggedHistory';
 import AdminLogin from './pages/AdminLogin';
 import InitiatePayment from './components/finance/IntiatePayment';
 import VerifyPayment from './pages/finance/VerifyPayment';
+import EstateRegistration from './pages/EstateRegistration';
 
 // Query Client Configuration
 const queryClient = new QueryClient({
@@ -117,6 +118,7 @@ function AppContent() {
 
   return (
     <Routes>
+      <Route path="/estate-registration" element={<EstateRegistration />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
