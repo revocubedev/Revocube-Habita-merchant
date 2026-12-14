@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Settings, ChevronDown, LogOut, Menu } from 'lucide-react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import type { Theme } from '@/types';
 import { estatePath } from '@/lib/estateRoutes';
@@ -13,6 +13,7 @@ interface HeaderProps {
 
 const Header = ({ onMenuToggle }: HeaderProps) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { estateCode = '' } = useParams();
   const { user, logout } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -21,7 +22,10 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setShowDropdown(false);
       }
     };
@@ -29,7 +33,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-  
+
   const getPageTitle = () => {
     const path = location.pathname.slice(estatePath(estateCode).length) || '/';
     if (path === '/' || path === '/dashboard') return 'Dashboard';
@@ -49,6 +53,12 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
     return 'Dashboard';
   };
 
+  const handleLogout = () => {
+    logout();
+    setShowDropdown(false);
+    navigate('/login', { replace: true });
+  };
+
   return (
     <header className="h-[82px] border-b border-border bg-card sticky top-0 z-20 flex items-center justify-between px-6">
       {/* Left side - Page title */}
@@ -61,7 +71,10 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
         >
           <Menu className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-display font-semibold text-foreground" style={{ fontFamily: 'Poppins', fontWeight: 500 }}>
+        <h1
+          className="text-xl font-display font-semibold text-foreground"
+          style={{ fontFamily: 'Poppins', fontWeight: 500 }}
+        >
           {getPageTitle()}
         </h1>
       </div>
@@ -69,9 +82,12 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
       {/* Right side - User profile */}
       <div className="flex items-center gap-3">
         {/* Settings icon */}
-        <button className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors">
+        <a
+          href={estatePath(estateCode, '/settings')}
+          className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors"
+        >
           <Settings className="w-4 h-4" />
-        </button>
+        </a>
 
         {/* User profile section */}
         {user && (
@@ -83,12 +99,13 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
 
             {/* User info */}
             <div className="hidden sm:block">
-              <div className="text-sm font-medium text-foreground" style={{ fontFamily: 'Poppins' }}>
+              <div
+                className="text-sm font-medium text-foreground"
+                style={{ fontFamily: 'Poppins' }}
+              >
                 {user.name}
               </div>
-              <div className="text-xs text-muted-foreground">
-                {user.role}
-              </div>
+              <div className="text-xs text-muted-foreground">{user.role}</div>
             </div>
 
             {/* Dropdown chevron */}
@@ -101,13 +118,13 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
 
             {/* Dropdown menu */}
             {showDropdown && (
-              <div ref={dropdownRef} className="absolute right-0 top-12 bg-white border border-border rounded-lg shadow-lg py-2 min-w-[160px] z-50">
+              <div
+                ref={dropdownRef}
+                className="absolute right-0 top-12 bg-white border border-border rounded-lg shadow-lg py-2 min-w-[160px] z-50"
+              >
                 <button
-                  onClick={() => {
-                    logout();
-                    setShowDropdown(false);
-                  }}
-                  className="w-full px-4 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={handleLogout}
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
                   style={{ fontFamily: 'Poppins' }}
                 >
                   <LogOut className="w-4 h-4" />

@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import Modal from "@/components/ui/Modal";
-import { useUpdateGuestStatus } from "@/api/api_controllers/guests";
-import { GUEST_STATUSES, prettyStatus } from "@/lib/guestUtils";
+import Select from '@/components/ui/Select';
+import { useState } from 'react';
+import Modal from '@/components/ui/Modal';
+import { useUpdateGuestStatus } from '@/api/api_controllers/guests';
+import { GUEST_STATUSES, prettyStatus } from '@/lib/guestUtils';
 
 interface UpdateGuestStatusModalProps {
   isOpen: boolean;
@@ -39,7 +39,7 @@ const UpdateGuestStatusModal = ({
     }
   };
 
-  const canSubmit = status !== "" && status !== guest.status && !isLoading;
+  const canSubmit = status !== '' && status !== guest.status && !isLoading;
 
   return (
     <Modal
@@ -51,10 +51,10 @@ const UpdateGuestStatusModal = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         <p
           className="text-sm"
-          style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
+          style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
         >
-          Change the status for{" "}
-          <span className="font-medium" style={{ color: "#393939" }}>
+          Change the status for{' '}
+          <span className="font-medium" style={{ color: '#393939' }}>
             "{guest.visitor}"
           </span>
           .
@@ -64,20 +64,20 @@ const UpdateGuestStatusModal = ({
           <label
             htmlFor="guest-status"
             className="block text-sm font-medium mb-2"
-            style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
+            style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
           >
             Status
           </label>
           <div className="relative">
-            <select
+            <Select
               id="guest-status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="w-full px-4 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-[#f30100]/20 appearance-none"
               style={{
-                fontFamily: "Poppins",
-                borderColor: "#e3e3e3",
-                height: "48px",
+                fontFamily: 'Poppins',
+                borderColor: '#e3e3e3',
+                height: '48px',
               }}
             >
               {options.map((s) => (
@@ -85,8 +85,7 @@ const UpdateGuestStatusModal = ({
                   {prettyStatus(s)}
                 </option>
               ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            </Select>
           </div>
         </div>
 
@@ -97,11 +96,11 @@ const UpdateGuestStatusModal = ({
             disabled={isLoading}
             className="px-4 py-2 text-sm border transition-colors hover:bg-muted disabled:opacity-60"
             style={{
-              fontFamily: "Poppins",
-              borderRadius: "8px",
-              borderColor: "#e3e3e3",
-              color: "#4c4c4c",
-              backgroundColor: "transparent",
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              borderColor: '#e3e3e3',
+              color: '#4c4c4c',
+              backgroundColor: 'transparent',
             }}
           >
             Cancel
@@ -111,13 +110,13 @@ const UpdateGuestStatusModal = ({
             disabled={!canSubmit}
             className="px-4 py-2 text-sm text-white transition-colors disabled:opacity-60"
             style={{
-              fontFamily: "Poppins",
-              borderRadius: "8px",
-              backgroundColor: "#f30100",
-              border: "none",
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              backgroundColor: '#f30100',
+              border: 'none',
             }}
           >
-            {isLoading ? "Saving..." : "Update Status"}
+            {isLoading ? 'Saving...' : 'Update Status'}
           </button>
         </div>
       </form>

@@ -1,14 +1,16 @@
-import { useState, useEffect } from "react";
-import { toast } from "sonner";
+import LoadingState from '@/components/ui/LoadingState';
+import Select from '@/components/ui/Select';
+import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import {
   Search,
   FileSpreadsheet,
   ChevronDown,
   Eye,
   RefreshCw,
-} from "lucide-react";
-import Card from "@/components/ui/Card";
-import { CardContent } from "@/components/ui/Card";
+} from 'lucide-react';
+import Card from '@/components/ui/Card';
+import { CardContent } from '@/components/ui/Card';
 import {
   Table,
   TableHeader,
@@ -16,17 +18,17 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@/components/ui/Table";
-import RowActionsMenu, { RowAction } from "@/components/ui/RowActionsMenu";
-import { useGetGuests } from "@/api/api_controllers/guests";
+} from '@/components/ui/Table';
+import RowActionsMenu, { RowAction } from '@/components/ui/RowActionsMenu';
+import { useGetGuests } from '@/api/api_controllers/guests';
 import {
   combine,
   formatDate,
   prettyStatus,
   getStatusBadgeStyle,
-} from "@/lib/guestUtils";
-import UpdateGuestStatusModal from "@/components/portal/UpdateGuestStatusModal";
-import ViewGuestModal from "@/components/portal/ViewGuestModal";
+} from '@/lib/guestUtils';
+import UpdateGuestStatusModal from '@/components/portal/UpdateGuestStatusModal';
+import ViewGuestModal from '@/components/portal/ViewGuestModal';
 
 interface Guest {
   id: string;
@@ -41,36 +43,36 @@ interface Guest {
 
 const toGuest = (g: any): Guest => ({
   id: String(g.id),
-  code: g.guestCode ?? "—",
-  visitor: g.fullName ?? "—",
+  code: g.guestCode ?? '—',
+  visitor: g.fullName ?? '—',
   checkIn: combine(g.checkInDate, g.checkInTime),
   checkOut: combine(g.checkOutDate, g.checkOutTime),
   checkInNote: g.checkInNote ?? null,
   checkOutNote: g.checkOutNote ?? null,
-  status: g.status ?? "",
+  status: g.status ?? '',
 });
 
 const extractGuests = (payload: any): any[] =>
   Array.isArray(payload?.data) ? payload.data : [];
 
 const columns = [
-  { id: "Code", label: "Code" },
-  { id: "Visitor", label: "Visitor" },
-  { id: "Check In", label: "Check In" },
-  { id: "Check Out", label: "Check Out" },
-  { id: "Check In Note", label: "Check In Note" },
-  { id: "Check Out Note", label: "Check Out Note" },
-  { id: "Status", label: "Status" },
+  { id: 'Code', label: 'Code' },
+  { id: 'Visitor', label: 'Visitor' },
+  { id: 'Check In', label: 'Check In' },
+  { id: 'Check Out', label: 'Check Out' },
+  { id: 'Check In Note', label: 'Check In Note' },
+  { id: 'Check Out Note', label: 'Check Out Note' },
+  { id: 'Status', label: 'Status' },
 ];
 
 const GuestVerification = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [showColumnMenu, setShowColumnMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState(
     columns.map((c) => c.id)
   );
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [viewingGuest, setViewingGuest] = useState<Guest | null>(null);
@@ -94,7 +96,7 @@ const GuestVerification = () => {
   const hasNext =
     totalPages !== null ? currentPage < totalPages : guests.length === pageSize;
 
-  const statuses = ["All", ...Array.from(new Set(guests.map((g) => g.status)))];
+  const statuses = ['All', ...Array.from(new Set(guests.map((g) => g.status)))];
 
   // Search and status filter apply to the rows on the current page
   const query = searchQuery.trim().toLowerCase();
@@ -105,7 +107,7 @@ const GuestVerification = () => {
         g.visitor.toLowerCase().includes(query) ||
         g.code.toLowerCase().includes(query)
     )
-    .filter((g) => statusFilter === "All" || g.status === statusFilter);
+    .filter((g) => statusFilter === 'All' || g.status === statusFilter);
 
   const pageNumbers = (() => {
     if (totalPages === null) return [currentPage];
@@ -118,20 +120,20 @@ const GuestVerification = () => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       if (
-        !target.closest(".column-menu-container") &&
-        !target.closest(".export-menu-container")
+        !target.closest('.column-menu-container') &&
+        !target.closest('.export-menu-container')
       ) {
         setShowColumnMenu(false);
         setShowExportMenu(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const exportRows = () => [
-    ["Code", "Visitor", "Check In", "Check Out", "Status"],
+    ['Code', 'Visitor', 'Check In', 'Check Out', 'Status'],
     ...filtered.map((g) => [
       g.code,
       g.visitor,
@@ -144,15 +146,15 @@ const GuestVerification = () => {
   const exportCsv = () => {
     const csv = exportRows()
       .map((row) =>
-        row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")
+        row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')
       )
-      .join("\n");
+      .join('\n');
     const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8;" })
+      new Blob([csv], { type: 'text/csv;charset=utf-8;' })
     );
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
-    a.download = "guests.csv";
+    a.download = 'guests.csv';
     a.click();
     URL.revokeObjectURL(url);
     setShowExportMenu(false);
@@ -161,10 +163,10 @@ const GuestVerification = () => {
   const copyRows = async () => {
     await navigator.clipboard.writeText(
       exportRows()
-        .map((r) => r.join("\t"))
-        .join("\n")
+        .map((r) => r.join('\t'))
+        .join('\n')
     );
-    toast.success("Copied to clipboard");
+    toast.success('Copied to clipboard');
     setShowExportMenu(false);
   };
 
@@ -172,32 +174,18 @@ const GuestVerification = () => {
   const colSpan = shownColumns.length + 1; // + actions column
 
   const pageBtn =
-    "px-3 py-1.5 text-sm border border-border rounded bg-card hover:bg-muted disabled:opacity-50";
+    'px-3 py-1.5 text-sm border border-border rounded bg-card hover:bg-muted disabled:opacity-50';
   const pageBtnStyle = {
-    fontFamily: "Poppins",
-    borderRadius: "6px",
-    borderColor: "#e3e3e3",
+    fontFamily: 'Poppins',
+    borderRadius: '6px',
+    borderColor: '#e3e3e3',
   };
 
   return (
     <div className="space-y-4">
-      <div
-        className="flex items-center gap-2 text-sm"
-        style={{ fontFamily: "Poppins" }}
-      >
-        <span className="text-muted-foreground">Visitors</span>
-        <span className="text-muted-foreground">›</span>
-        <span
-          className="text-brand-text font-medium"
-          style={{ color: "#f30100" }}
-        >
-          Guests Verification
-        </span>
-      </div>
-
       <h2
         className="text-[16px] font-display font-medium text-foreground"
-        style={{ fontFamily: "Poppins", fontWeight: 500, color: "#4c4c4c" }}
+        style={{ fontFamily: 'Poppins', fontWeight: 500, color: '#4c4c4c' }}
       >
         Visitor List
       </h2>
@@ -205,8 +193,8 @@ const GuestVerification = () => {
       <Card
         className="bg-card border border-border"
         style={{
-          borderRadius: "12px",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
         }}
       >
         <CardContent className="p-4">
@@ -216,7 +204,7 @@ const GuestVerification = () => {
               <input
                 placeholder="Search by name or code..."
                 className="w-full pl-9 pr-3 py-2 rounded-lg bg-background text-sm border border-border focus:outline-none focus:ring-2 focus:ring-brand-text/20 transition-colors"
-                style={{ fontFamily: "Poppins", borderColor: "#e3e3e3" }}
+                style={{ fontFamily: 'Poppins', borderColor: '#e3e3e3' }}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -230,9 +218,9 @@ const GuestVerification = () => {
                 }}
                 className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg bg-card hover:bg-muted transition-colors"
                 style={{
-                  fontFamily: "Poppins",
-                  borderRadius: "8px",
-                  borderColor: "#e3e3e3",
+                  fontFamily: 'Poppins',
+                  borderRadius: '8px',
+                  borderColor: '#e3e3e3',
                 }}
               >
                 <FileSpreadsheet className="w-4 h-4" />
@@ -242,13 +230,13 @@ const GuestVerification = () => {
               {showColumnMenu && (
                 <div
                   className="absolute top-full left-0 mt-1 w-48 bg-card border border-border rounded-lg shadow-lg p-2 z-10"
-                  style={{ borderColor: "#e3e3e3", borderRadius: "8px" }}
+                  style={{ borderColor: '#e3e3e3', borderRadius: '8px' }}
                 >
                   {columns.map((col) => (
                     <label
                       key={col.id}
-                      className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded"
-                      style={{ fontFamily: "Poppins" }}
+                      className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-brand-light rounded"
+                      style={{ fontFamily: 'Poppins' }}
                     >
                       <input
                         type="checkbox"
@@ -261,7 +249,7 @@ const GuestVerification = () => {
                           )
                         }
                         className="rounded border-gray-300"
-                        style={{ accentColor: "#f30100" }}
+                        style={{ accentColor: '#f30100' }}
                       />
                       {col.label}
                     </label>
@@ -271,22 +259,22 @@ const GuestVerification = () => {
             </div>
 
             <div className="relative">
-              <select
+              <Select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="px-3 py-2 text-sm border border-border rounded-lg bg-card hover:bg-muted transition-colors"
                 style={{
-                  fontFamily: "Poppins",
-                  borderRadius: "8px",
-                  borderColor: "#e3e3e3",
+                  fontFamily: 'Poppins',
+                  borderRadius: '8px',
+                  borderColor: '#e3e3e3',
                 }}
               >
                 {statuses.map((s) => (
                   <option key={s} value={s}>
-                    {s === "All" ? "All" : prettyStatus(s)}
+                    {s === 'All' ? 'All' : prettyStatus(s)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="relative export-menu-container">
@@ -297,9 +285,9 @@ const GuestVerification = () => {
                 }}
                 className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg bg-card hover:bg-muted transition-colors"
                 style={{
-                  fontFamily: "Poppins",
-                  borderRadius: "8px",
-                  borderColor: "#f30100",
+                  fontFamily: 'Poppins',
+                  borderRadius: '8px',
+                  borderColor: '#f30100',
                 }}
               >
                 Export
@@ -308,21 +296,21 @@ const GuestVerification = () => {
               {showExportMenu && (
                 <div
                   className="absolute top-full left-0 mt-1 w-32 bg-card border border-border rounded-lg shadow-lg p-1 z-10"
-                  style={{ borderColor: "#e3e3e3", borderRadius: "8px" }}
+                  style={{ borderColor: '#e3e3e3', borderRadius: '8px' }}
                 >
                   <button
                     onClick={exportCsv}
                     disabled={filtered.length === 0}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded disabled:opacity-50"
-                    style={{ fontFamily: "Poppins" }}
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded disabled:opacity-50"
+                    style={{ fontFamily: 'Poppins' }}
                   >
                     CSV
                   </button>
                   <button
                     onClick={copyRows}
                     disabled={filtered.length === 0}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded disabled:opacity-50"
-                    style={{ fontFamily: "Poppins" }}
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded disabled:opacity-50"
+                    style={{ fontFamily: 'Poppins' }}
                   >
                     Copy
                   </button>
@@ -351,7 +339,7 @@ const GuestVerification = () => {
                     colSpan={colSpan}
                     className="text-center text-sm text-muted-foreground py-8"
                   >
-                    Loading guests...
+                    <LoadingState label="Loading guests..." />
                   </TableCell>
                 </TableRow>
               )}
@@ -361,7 +349,7 @@ const GuestVerification = () => {
                   <TableCell
                     colSpan={colSpan}
                     className="text-center text-sm py-8"
-                    style={{ color: "#f30100" }}
+                    style={{ color: '#f30100' }}
                   >
                     Failed to load guests
                   </TableCell>
@@ -374,53 +362,53 @@ const GuestVerification = () => {
                     colSpan={colSpan}
                     className="text-center text-sm text-muted-foreground py-8"
                   >
-                    {query || statusFilter !== "All"
-                      ? "No guests match your filters."
-                      : "No guests yet."}
+                    {query || statusFilter !== 'All'
+                      ? 'No guests match your filters.'
+                      : 'No guests yet.'}
                   </TableCell>
                 </TableRow>
               )}
 
               {filtered.map((guest) => (
                 <TableRow key={guest.id}>
-                  {visibleColumns.includes("Code") && (
+                  {visibleColumns.includes('Code') && (
                     <TableCell className="font-medium">{guest.code}</TableCell>
                   )}
-                  {visibleColumns.includes("Visitor") && (
+                  {visibleColumns.includes('Visitor') && (
                     <TableCell className="text-muted-foreground">
                       {guest.visitor}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check In") && (
+                  {visibleColumns.includes('Check In') && (
                     <TableCell className="text-muted-foreground whitespace-nowrap">
                       {formatDate(guest.checkIn)}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check Out") && (
+                  {visibleColumns.includes('Check Out') && (
                     <TableCell className="text-muted-foreground whitespace-nowrap">
                       {formatDate(guest.checkOut)}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check In Note") && (
+                  {visibleColumns.includes('Check In Note') && (
                     <TableCell className="text-muted-foreground whitespace-nowrap truncate max-w-5">
                       {guest.checkInNote}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check In Note") && (
+                  {visibleColumns.includes('Check In Note') && (
                     <TableCell className="text-muted-foreground whitespace-nowrap truncate max-w-5">
                       {guest.checkOutNote}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Status") && (
+                  {visibleColumns.includes('Status') && (
                     <TableCell>
                       <span
                         className="px-2 py-1 rounded-full text-xs font-medium"
                         style={{
-                          fontFamily: "Poppins",
+                          fontFamily: 'Poppins',
                           ...getStatusBadgeStyle(guest.status),
                         }}
                       >
-                        {guest.status ? prettyStatus(guest.status) : "—"}
+                        {guest.status ? prettyStatus(guest.status) : '—'}
                       </span>
                     </TableCell>
                   )}
@@ -461,11 +449,11 @@ const GuestVerification = () => {
         <div className="flex items-center gap-2">
           <span
             className="text-sm text-muted-foreground"
-            style={{ fontFamily: "Poppins" }}
+            style={{ fontFamily: 'Poppins' }}
           >
             Show
           </span>
-          <select
+          <Select
             value={pageSize}
             onChange={(e) => {
               setPageSize(Number(e.target.value));
@@ -473,18 +461,18 @@ const GuestVerification = () => {
             }}
             className="px-2 py-1 text-sm border border-border rounded bg-card"
             style={{
-              fontFamily: "Poppins",
-              borderRadius: "6px",
-              borderColor: "#e3e3e3",
+              fontFamily: 'Poppins',
+              borderRadius: '6px',
+              borderColor: '#e3e3e3',
             }}
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
             <option value={50}>50</option>
-          </select>
+          </Select>
           <span
             className="text-sm text-muted-foreground"
-            style={{ fontFamily: "Poppins" }}
+            style={{ fontFamily: 'Poppins' }}
           >
             entries per page
           </span>
@@ -516,9 +504,9 @@ const GuestVerification = () => {
                 n === currentPage
                   ? {
                       ...pageBtnStyle,
-                      backgroundColor: "#f30100",
-                      borderColor: "#f30100",
-                      color: "white",
+                      backgroundColor: '#f30100',
+                      borderColor: '#f30100',
+                      color: 'white',
                     }
                   : pageBtnStyle
               }

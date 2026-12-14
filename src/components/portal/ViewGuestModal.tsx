@@ -1,11 +1,13 @@
-import Modal from "@/components/ui/Modal";
-import { useGetGuest, extractGuest } from "@/api/api_controllers/guests";
+import ModalCloseButton from '@/components/ui/ModalCloseButton';
+import LoadingState from '@/components/ui/LoadingState';
+import Modal from '@/components/ui/Modal';
+import { useGetGuest, extractGuest } from '@/api/api_controllers/guests';
 import {
   combine,
   formatDate,
   prettyStatus,
   getStatusBadgeStyle,
-} from "@/lib/guestUtils";
+} from '@/lib/guestUtils';
 
 interface ViewGuestModalProps {
   isOpen: boolean;
@@ -17,15 +19,15 @@ const Field = ({ label, value }: { label: string; value?: string | null }) => (
   <div>
     <div
       className="text-xs text-muted-foreground mb-1"
-      style={{ fontFamily: "Poppins" }}
+      style={{ fontFamily: 'Poppins' }}
     >
       {label}
     </div>
     <div
       className="text-sm font-medium text-foreground"
-      style={{ fontFamily: "Poppins" }}
+      style={{ fontFamily: 'Poppins' }}
     >
-      {value || "—"}
+      {value || '—'}
     </div>
   </div>
 );
@@ -39,18 +41,18 @@ const ViewGuestModal = ({ isOpen, onClose, guestId }: ViewGuestModalProps) => {
       {isLoading && (
         <p
           className="text-sm text-muted-foreground"
-          style={{ fontFamily: "Poppins" }}
+          style={{ fontFamily: 'Poppins' }}
         >
-          Loading guest...
+          <LoadingState label="Loading guest..." />
         </p>
       )}
 
       {isError && (
         <p
           className="text-sm"
-          style={{ fontFamily: "Poppins", color: "#f30100" }}
+          style={{ fontFamily: 'Poppins', color: '#f30100' }}
         >
-          {(error as Error)?.message || "Failed to load guest"}
+          {(error as Error)?.message || 'Failed to load guest'}
         </p>
       )}
 
@@ -59,15 +61,15 @@ const ViewGuestModal = ({ isOpen, onClose, guestId }: ViewGuestModalProps) => {
           <div className="flex items-center justify-between pb-2">
             <div
               className="text-base font-medium"
-              style={{ fontFamily: "Poppins", color: "#393939" }}
+              style={{ fontFamily: 'Poppins', color: '#393939' }}
             >
-              {guest.fullName ?? "—"}
+              {guest.fullName ?? '—'}
             </div>
             {guest.status && (
               <span
                 className="px-2 py-1 rounded-full text-xs font-medium"
                 style={{
-                  fontFamily: "Poppins",
+                  fontFamily: 'Poppins',
                   ...getStatusBadgeStyle(guest.status),
                 }}
               >
@@ -89,38 +91,15 @@ const ViewGuestModal = ({ isOpen, onClose, guestId }: ViewGuestModalProps) => {
                 combine(guest.checkOutDate, guest.checkOutTime)
               )}
             />
-            <Field
-              label="Check In Note"
-              value={(
-                (guest.checkInNote)
-              )}
-            />
-            <Field
-              label="Check Out Note"
-              value={(
-                (guest.checkOutNote)
-              )}
-            />
+            <Field label="Check In Note" value={guest.checkInNote} />
+            <Field label="Check Out Note" value={guest.checkOutNote} />
             <Field label="Created" value={formatDate(guest.createdAt)} />
           </div>
         </div>
       )}
 
       <div className="flex justify-end pt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-2 text-sm border transition-colors hover:bg-muted"
-          style={{
-            fontFamily: "Poppins",
-            borderRadius: "8px",
-            borderColor: "#e3e3e3",
-            color: "#4c4c4c",
-            backgroundColor: "transparent",
-          }}
-        >
-          Close
-        </button>
+        <ModalCloseButton onClick={onClose} />
       </div>
     </Modal>
   );

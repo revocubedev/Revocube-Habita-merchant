@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import LoadingState from '@/components/ui/LoadingState';
+import Select from '@/components/ui/Select';
+import { useState, useEffect } from 'react';
 import {
   Search,
   FileSpreadsheet,
@@ -6,9 +8,9 @@ import {
   Eye,
   RefreshCw,
   Ban,
-} from "lucide-react";
-import Card from "@/components/ui/Card";
-import { CardContent } from "@/components/ui/Card";
+} from 'lucide-react';
+import Card from '@/components/ui/Card';
+import { CardContent } from '@/components/ui/Card';
 import {
   Table,
   TableHeader,
@@ -16,58 +18,58 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@/components/ui/Table";
-import RowActionsMenu, { RowAction } from "@/components/ui/RowActionsMenu";
-import Modal from "@/components/ui/Modal";
+} from '@/components/ui/Table';
+import RowActionsMenu, { RowAction } from '@/components/ui/RowActionsMenu';
+import Modal from '@/components/ui/Modal';
 import {
   useGetAdminStaff,
   useGetAdminStaffById,
-} from "@/api/api_controllers/staffController";
-import UpdateStaffStatusModal from "@/components/portal/UpdateStaffStatusModal";
-import DeactivateStaffModal from "@/components/portal/DeactivateStaffModal";
+} from '@/api/api_controllers/staffController';
+import UpdateStaffStatusModal from '@/components/portal/UpdateStaffStatusModal';
+import DeactivateStaffModal from '@/components/portal/DeactivateStaffModal';
 
 const showDate = (value?: string | null) =>
-  value ? new Date(value).toLocaleDateString() : "—";
+  value ? new Date(value).toLocaleDateString() : '—';
 
 const getStatusBadgeStyle = (status: string) => {
   switch (status) {
-    case "CHECKED_IN":
-      return { backgroundColor: "#E5F9EC", color: "#27964F" };
-    case "CHECKED_OUT":
-      return { backgroundColor: "#F3F4F6", color: "#6B7280" };
-    case "DEACTIVATED":
-      return { backgroundColor: "#FEE2E2", color: "#B91C1C" };
+    case 'CHECKED_IN':
+      return { backgroundColor: '#E5F9EC', color: '#27964F' };
+    case 'CHECKED_OUT':
+      return { backgroundColor: '#F3F4F6', color: '#6B7280' };
+    case 'DEACTIVATED':
+      return { backgroundColor: '#FEE2E2', color: '#B91C1C' };
     default:
-      return { backgroundColor: "#f3f4f6", color: "#6b7280" };
+      return { backgroundColor: '#f3f4f6', color: '#6b7280' };
   }
 };
 
 const columns = [
-  { id: "Code", label: "Code" },
-  { id: "Visitor", label: "Staff" },
-  { id: "Check In", label: "Check In" },
-  { id: "Check Out", label: "Check Out" },
-  { id: "Check In Note", label: "Check In Note" },
-  { id: "Check Out Note", label: "Check Out Note" },
-  { id: "Status", label: "Status" },
-  { id: "Actions", label: "Actions" },
+  { id: 'Code', label: 'Code' },
+  { id: 'Visitor', label: 'Staff' },
+  { id: 'Check In', label: 'Check In' },
+  { id: 'Check Out', label: 'Check Out' },
+  { id: 'Check In Note', label: 'Check In Note' },
+  { id: 'Check Out Note', label: 'Check Out Note' },
+  { id: 'Status', label: 'Status' },
+  { id: 'Actions', label: 'Actions' },
 ];
 
 const StaffVerification = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [showColumnMenu, setShowColumnMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState([
-    "Code",
-    "Visitor",
-    "Check In",
-    "Check Out",
-    "Check In",
-    "Check Out",
-    "Status",
-    "Actions",
+    'Code',
+    'Visitor',
+    'Check In',
+    'Check Out',
+    'Check In',
+    'Check Out',
+    'Status',
+    'Actions',
   ]);
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
@@ -100,10 +102,10 @@ const StaffVerification = () => {
         person.staffCode?.toLowerCase().includes(searchQuery.toLowerCase())
     )
     .filter((person) => {
-      if (statusFilter === "All") return true;
+      if (statusFilter === 'All') return true;
       return (
         person.status ===
-        (statusFilter === "Checked In" ? "CHECKED_IN" : "CHECKED_OUT")
+        (statusFilter === 'Checked In' ? 'CHECKED_IN' : 'CHECKED_OUT')
       );
     });
 
@@ -115,47 +117,32 @@ const StaffVerification = () => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       if (
-        !target.closest(".column-menu-container") &&
-        !target.closest(".export-menu-container")
+        !target.closest('.column-menu-container') &&
+        !target.closest('.export-menu-container')
       ) {
         setShowColumnMenu(false);
         setShowExportMenu(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const pageBtn =
-    "px-3 py-1.5 text-sm border border-border rounded bg-card hover:bg-muted disabled:opacity-50";
+    'px-3 py-1.5 text-sm border border-border rounded bg-card hover:bg-muted disabled:opacity-50';
   const pageBtnStyle = {
-    fontFamily: "Poppins",
-    borderRadius: "6px",
-    borderColor: "#e3e3e3",
+    fontFamily: 'Poppins',
+    borderRadius: '6px',
+    borderColor: '#e3e3e3',
   };
 
   return (
     <div className="space-y-4">
-      {/* Breadcrumb */}
-      <div
-        className="flex items-center gap-2 text-sm"
-        style={{ fontFamily: "Poppins" }}
-      >
-        <span className="text-muted-foreground">Visitors</span>
-        <span className="text-muted-foreground">›</span>
-        <span
-          className="text-brand-text font-medium"
-          style={{ color: "#f30100" }}
-        >
-          Staff Verification
-        </span>
-      </div>
-
       {/* Section Header */}
       <h2
         className="text-[16px] font-display font-medium text-foreground"
-        style={{ fontFamily: "Poppins", fontWeight: 500, color: "#4c4c4c" }}
+        style={{ fontFamily: 'Poppins', fontWeight: 500, color: '#4c4c4c' }}
       >
         Staff verification
       </h2>
@@ -170,8 +157,8 @@ const StaffVerification = () => {
       <Card
         className="bg-card border border-border"
         style={{
-          borderRadius: "12px",
-          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
         }}
       >
         <CardContent className="p-4">
@@ -182,7 +169,7 @@ const StaffVerification = () => {
               <input
                 placeholder="Search by name..."
                 className="w-full pl-9 pr-3 py-2 rounded-lg bg-background text-sm border border-border focus:outline-none focus:ring-2 focus:ring-brand-text/20 transition-colors"
-                style={{ fontFamily: "Poppins", borderColor: "#e3e3e3" }}
+                style={{ fontFamily: 'Poppins', borderColor: '#e3e3e3' }}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -197,9 +184,9 @@ const StaffVerification = () => {
                 onClick={() => setShowColumnMenu(!showColumnMenu)}
                 className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg bg-card hover:bg-muted transition-colors"
                 style={{
-                  fontFamily: "Poppins",
-                  borderRadius: "8px",
-                  borderColor: "#e3e3e3",
+                  fontFamily: 'Poppins',
+                  borderRadius: '8px',
+                  borderColor: '#e3e3e3',
                 }}
               >
                 <FileSpreadsheet className="w-4 h-4" />
@@ -209,15 +196,15 @@ const StaffVerification = () => {
               {showColumnMenu && (
                 <div
                   className="absolute top-full left-0 mt-1 w-48 bg-card border border-border rounded-lg shadow-lg p-2 z-10"
-                  style={{ borderColor: "#e3e3e3", borderRadius: "8px" }}
+                  style={{ borderColor: '#e3e3e3', borderRadius: '8px' }}
                 >
                   {columns
-                    .filter((col) => col.id !== "Actions")
+                    .filter((col) => col.id !== 'Actions')
                     .map((col) => (
                       <label
                         key={col.id}
-                        className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted rounded"
-                        style={{ fontFamily: "Poppins" }}
+                        className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-brand-light rounded"
+                        style={{ fontFamily: 'Poppins' }}
                       >
                         <input
                           type="checkbox"
@@ -230,7 +217,7 @@ const StaffVerification = () => {
                             )
                           }
                           className="rounded border-gray-300"
-                          style={{ accentColor: "#f30100" }}
+                          style={{ accentColor: '#f30100' }}
                         />
                         {col.label}
                       </label>
@@ -244,19 +231,19 @@ const StaffVerification = () => {
               <button
                 onClick={() => {
                   setStatusFilter(
-                    statusFilter === "All"
-                      ? "Checked In"
-                      : statusFilter === "Checked In"
-                      ? "Checked Out"
-                      : "All"
+                    statusFilter === 'All'
+                      ? 'Checked In'
+                      : statusFilter === 'Checked In'
+                        ? 'Checked Out'
+                        : 'All'
                   );
                   setCurrentPage(1);
                 }}
                 className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg bg-card hover:bg-muted transition-colors"
                 style={{
-                  fontFamily: "Poppins",
-                  borderRadius: "8px",
-                  borderColor: "#e3e3e3",
+                  fontFamily: 'Poppins',
+                  borderRadius: '8px',
+                  borderColor: '#e3e3e3',
                 }}
               >
                 {statusFilter}
@@ -270,9 +257,9 @@ const StaffVerification = () => {
                 onClick={() => setShowExportMenu(!showExportMenu)}
                 className="flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg bg-card hover:bg-muted transition-colors"
                 style={{
-                  fontFamily: "Poppins",
-                  borderRadius: "8px",
-                  borderColor: "#f30100",
+                  fontFamily: 'Poppins',
+                  borderRadius: '8px',
+                  borderColor: '#f30100',
                 }}
               >
                 Export
@@ -281,13 +268,13 @@ const StaffVerification = () => {
               {showExportMenu && (
                 <div
                   className="absolute top-full left-0 mt-1 w-32 bg-card border border-border rounded-lg shadow-lg p-1 z-10"
-                  style={{ borderColor: "#e3e3e3", borderRadius: "8px" }}
+                  style={{ borderColor: '#e3e3e3', borderRadius: '8px' }}
                 >
-                  {["Excel", "PDF", "Copy"].map((label) => (
+                  {['Excel', 'PDF', 'Copy'].map((label) => (
                     <button
                       key={label}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-muted rounded"
-                      style={{ fontFamily: "Poppins" }}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded"
+                      style={{ fontFamily: 'Poppins' }}
                     >
                       {label}
                     </button>
@@ -304,7 +291,7 @@ const StaffVerification = () => {
                 {columns
                   .filter(
                     (col) =>
-                      visibleColumns.includes(col.id) || col.id === "Actions"
+                      visibleColumns.includes(col.id) || col.id === 'Actions'
                   )
                   .map((col) => (
                     <TableHead key={col.id} className="text-sm font-medium">
@@ -316,52 +303,52 @@ const StaffVerification = () => {
             <TableBody>
               {currentStaff.map((person) => (
                 <TableRow key={person.id}>
-                  {visibleColumns.includes("Code") && (
+                  {visibleColumns.includes('Code') && (
                     <TableCell className="font-medium">
                       {person.staffCode}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Visitor") && (
+                  {visibleColumns.includes('Visitor') && (
                     <TableCell className="text-muted-foreground">
                       {person.fullName}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check In") && (
+                  {visibleColumns.includes('Check In') && (
                     <TableCell className="text-muted-foreground">
                       {showDate(person.checkInDate)}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check Out") && (
+                  {visibleColumns.includes('Check Out') && (
                     <TableCell className="text-muted-foreground">
                       {showDate(person.checkOutDate)}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check In Note") && (
+                  {visibleColumns.includes('Check In Note') && (
                     <TableCell className="text-muted-foreground">
                       {showDate(person.checkInNote)}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Check Out Note") && (
+                  {visibleColumns.includes('Check Out Note') && (
                     <TableCell className="text-muted-foreground">
                       {showDate(person.checkOutNote)}
                     </TableCell>
                   )}
-                  {visibleColumns.includes("Status") && (
+                  {visibleColumns.includes('Status') && (
                     <TableCell>
                       <span
                         className="px-2 py-1 rounded-full text-xs font-medium"
                         style={{
-                          fontFamily: "Poppins",
+                          fontFamily: 'Poppins',
                           ...getStatusBadgeStyle(
                             person.isActive === false
-                              ? "DEACTIVATED"
-                              : person.status ?? ""
+                              ? 'DEACTIVATED'
+                              : (person.status ?? '')
                           ),
                         }}
                       >
                         {person.isActive === false
-                          ? "Deactivated"
-                          : person.status?.replace("_", " ") ?? "—"}
+                          ? 'Deactivated'
+                          : (person.status?.replace('_', ' ') ?? '—')}
                       </span>
                     </TableCell>
                   )}
@@ -422,11 +409,13 @@ const StaffVerification = () => {
                     colSpan={columns.length}
                     className="text-center text-muted-foreground"
                   >
-                    {staffLoading
-                      ? "Loading staff..."
-                      : staffError
-                      ? "Could not load staff."
-                      : "No staff found."}
+                    {staffLoading ? (
+                      <LoadingState label="Loading staff..." />
+                    ) : staffError ? (
+                      'Could not load staff.'
+                    ) : (
+                      'No staff found.'
+                    )}
                   </TableCell>
                 </TableRow>
               )}
@@ -440,11 +429,11 @@ const StaffVerification = () => {
         <div className="flex items-center gap-2">
           <span
             className="text-sm text-muted-foreground"
-            style={{ fontFamily: "Poppins" }}
+            style={{ fontFamily: 'Poppins' }}
           >
             Show
           </span>
-          <select
+          <Select
             value={pageSize}
             onChange={(e) => {
               setPageSize(Number(e.target.value));
@@ -456,10 +445,10 @@ const StaffVerification = () => {
             <option value={10}>10</option>
             <option value={25}>25</option>
             <option value={50}>50</option>
-          </select>
+          </Select>
           <span
             className="text-sm text-muted-foreground"
-            style={{ fontFamily: "Poppins" }}
+            style={{ fontFamily: 'Poppins' }}
           >
             entries per page
           </span>
@@ -491,8 +480,8 @@ const StaffVerification = () => {
                 style={{
                   ...pageBtnStyle,
                   backgroundColor:
-                    currentPage === pageNum ? "#f30100" : "white",
-                  color: currentPage === pageNum ? "white" : "inherit",
+                    currentPage === pageNum ? '#f30100' : 'white',
+                  color: currentPage === pageNum ? 'white' : 'inherit',
                 }}
               >
                 {pageNum}
@@ -526,7 +515,11 @@ const StaffVerification = () => {
         onClose={() => setSelectedStaffId(null)}
         title="Staff details"
       >
-        {detailsLoading && <p>Loading staff details...</p>}
+        {detailsLoading && (
+          <p>
+            <LoadingState label="Loading staff details..." />
+          </p>
+        )}
         {detailsError && (
           <p className="text-destructive">Could not load staff details.</p>
         )}
@@ -542,15 +535,15 @@ const StaffVerification = () => {
             </div>
             <div>
               <dt className="text-muted-foreground">Status</dt>
-              <dd>{selectedStaff.status ?? "—"}</dd>
+              <dd>{selectedStaff.status ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Email</dt>
-              <dd>{selectedStaff.email ?? "—"}</dd>
+              <dd>{selectedStaff.email ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Phone</dt>
-              <dd>{selectedStaff.phoneNumber ?? "—"}</dd>
+              <dd>{selectedStaff.phoneNumber ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Check in</dt>
@@ -565,7 +558,7 @@ const StaffVerification = () => {
               <dd>
                 {selectedStaff.checkInTime
                   ? new Date(selectedStaff.checkInTime).toLocaleTimeString()
-                  : "—"}
+                  : '—'}
               </dd>
             </div>
             <div>
@@ -573,28 +566,28 @@ const StaffVerification = () => {
               <dd>
                 {selectedStaff.checkOutTime
                   ? new Date(selectedStaff.checkOutTime).toLocaleTimeString()
-                  : "—"}
+                  : '—'}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Description</dt>
-              <dd>{selectedStaff.description ?? "—"}</dd>
+              <dd>{selectedStaff.description ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Check in Note</dt>
-              <dd>{selectedStaff.checkInNote ?? "—"}</dd>
+              <dd>{selectedStaff.checkInNote ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Check out Note</dt>
-              <dd>{selectedStaff.checkOutNote ?? "—"}</dd>
+              <dd>{selectedStaff.checkOutNote ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">No of Visitors</dt>
-              <dd>{selectedStaff.numberOfVisitors ?? "—"}</dd>
+              <dd>{selectedStaff.numberOfVisitors ?? '—'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Allowed days</dt>
-              <dd>{selectedStaff.allowedDays?.join(", ") ?? "—"}</dd>
+              <dd>{selectedStaff.allowedDays?.join(', ') ?? '—'}</dd>
             </div>
           </dl>
         )}

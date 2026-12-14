@@ -7,6 +7,7 @@ import PageLayout from '@/components/layout/PageLayout';
 import Login from '@/pages/Login';
 import Signup from '@/pages/Signup';
 import VerifyEmail from '@/pages/VerifyEmail';
+import TwoFactorLogin from '@/pages/TwoFactorLogin';
 import Dashboard from '@/pages/Dashboard';
 import Members from '@/pages/Members';
 import JoinRequests from '@/components/members/JoinRequests';
@@ -33,6 +34,9 @@ import { Toaster } from 'sonner';
 import { estatePath, getDefaultEstateCode, getStoredEstateCodes } from '@/lib/estateRoutes';
 import LoggedHistory from './pages/management/LoggedHistory';
 import AdminLogin from './pages/AdminLogin';
+import InitiatePayment from './components/finance/IntiatePayment';
+import VerifyPayment from './pages/finance/VerifyPayment';
+import EstateRegistration from './pages/EstateRegistration';
 
 // Query Client Configuration
 const queryClient = new QueryClient({
@@ -91,7 +95,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 function ActiveEstate({ code, children }: { code: string; children: React.ReactNode }) {
   useEffect(() => {
-    localStorage.setItem('code', code);
+    localStorage.setItem('est_code', code);
   }, [code]);
   return <>{children}</>;
 }
@@ -114,10 +118,12 @@ function AppContent() {
 
   return (
     <Routes>
+      <Route path="/estate-registration" element={<EstateRegistration />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/2fa-verify" element={<TwoFactorLogin />} />
       <Route path="/" element={<HomeRedirect />} />
       <Route
         path="/:estateCode"
@@ -158,6 +164,8 @@ function AppContent() {
         <Route path="types" element={<Types />} />
         <Route path="email-notification" element={<EmailNotification />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="payment" element={<InitiatePayment />} />
+        <Route path="payments/verify" element={<VerifyPayment />} />
         <Route path="*" element={<EstateFallback />} />
       </Route>
     </Routes>

@@ -22,7 +22,7 @@ export const RowAction = ({
     type="button"
     role="menuitem"
     className={cn(
-      'w-full text-left px-3 py-2 text-sm hover:bg-muted rounded flex items-center gap-2 disabled:opacity-50',
+      'w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded flex items-center gap-2 disabled:opacity-50',
       className
     )}
     style={danger ? { color: '#f30100' } : undefined}
