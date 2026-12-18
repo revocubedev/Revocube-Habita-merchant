@@ -28,7 +28,7 @@ export interface Member {
   joinedAt?: string;
   propertyId?: string;
   unitId?: string;
-  status?: string;
+  status?: MemberStatus;
   isSuspended?: boolean;
   suspended?: boolean;
   isRemoved?: boolean;
@@ -51,6 +51,9 @@ export interface MembersResponse {
     totalPages: number;
   };
 }
+
+export type MemberStatus = "ACTIVE" | "SUSPENDED" | "LEFT";
+
 
 const QUERY_KEY = "get_members";
 

@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import Select from '@/components/ui/Select';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from "react";
@@ -151,22 +152,24 @@ const Maintainers = () => {
           Maintainers List
         </h2>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditing(null);
-            setModalOpen(true);
-          }}
-          className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
-          style={{
-            fontFamily: "Poppins",
-            borderRadius: "8px",
-            backgroundColor: "#f30100",
-            border: "none",
-          }}
-        >
-          + Create Maintainer
-        </button>
+        <StaffAction permissions={['maintainers:create', 'maintainer:create']}>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setModalOpen(true);
+            }}
+            className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
+            style={{
+              fontFamily: "Poppins",
+              borderRadius: "8px",
+              backgroundColor: "#f30100",
+              border: "none",
+            }}
+          >
+            + Create Maintainer
+          </button>
+        </StaffAction>
       </div>
 
       {/* Table Toolbar */}
@@ -325,27 +328,31 @@ const Maintainers = () => {
                                 View Details
                               </RowAction>
 
-                              <RowAction
-                                onClick={() => {
-                                  setEditing(maintainer);
-                                  setModalOpen(true);
-                                  close();
-                                }}
-                              >
-                                <Edit className="w-4 h-4" />
-                                Edit
-                              </RowAction>
+                              <StaffAction permissions={['maintainers:update', 'maintainer:update']}>
+                                <RowAction
+                                  onClick={() => {
+                                    setEditing(maintainer);
+                                    setModalOpen(true);
+                                    close();
+                                  }}
+                                >
+                                  <Edit className="w-4 h-4" />
+                                  Edit
+                                </RowAction>
+                              </StaffAction>
 
-                              <RowAction
-                                danger
-                                onClick={() => {
-                                  setDeleteTarget(maintainer);
-                                  close();
-                                }}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                Delete
-                              </RowAction>
+                              <StaffAction permissions={['maintainers:delete', 'maintainer:delete']}>
+                                <RowAction
+                                  danger
+                                  onClick={() => {
+                                    setDeleteTarget(maintainer);
+                                    close();
+                                  }}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete
+                                </RowAction>
+                              </StaffAction>
                             </>
                           )}
                         </RowActionsMenu>

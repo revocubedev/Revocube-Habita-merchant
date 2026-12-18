@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { useState } from 'react';
@@ -224,20 +225,24 @@ const Invoices = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-medium">Invoice List</h2>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            className="border-brand-text text-brand-text"
-            onClick={() => setAccountsOpen(true)}
-          >
-            Receiving Accounts
-          </Button>
-          <Button
-            className="bg-brand-text text-primary-foreground hover:bg-brand-text/90"
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={() => setCreateOpen(true)}
-          >
-            Create Invoice
-          </Button>
+          <StaffAction permissions={['billing:update']}>
+            <Button
+              variant="outline"
+              className="border-brand-text text-brand-text"
+              onClick={() => setAccountsOpen(true)}
+            >
+              Receiving Accounts
+            </Button>
+          </StaffAction>
+          <StaffAction permissions={['invoice:create']}>
+            <Button
+              className="bg-brand-text text-primary-foreground hover:bg-brand-text/90"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => setCreateOpen(true)}
+            >
+              Create Invoice
+            </Button>
+          </StaffAction>
         </div>
       </div>
 
@@ -488,26 +493,30 @@ const Invoices = () => {
                               View
                             </RowAction>
 
-                            <RowAction
-                              onClick={() => {
-                                close();
-                                setEditId(invoice.id);
-                              }}
-                            >
-                              <Edit className="w-4 h-4" />
-                              Edit
-                            </RowAction>
+                            <StaffAction permissions={['invoice:update']}>
+                              <RowAction
+                                onClick={() => {
+                                  close();
+                                  setEditId(invoice.id);
+                                }}
+                              >
+                                <Edit className="w-4 h-4" />
+                                Edit
+                              </RowAction>
+                            </StaffAction>
 
-                            <RowAction
-                              danger
-                              onClick={() => {
-                                close();
-                                setDeleting(invoice);
-                              }}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                              Delete
-                            </RowAction>
+                            <StaffAction permissions={['invoice:delete']}>
+                              <RowAction
+                                danger
+                                onClick={() => {
+                                  close();
+                                  setDeleting(invoice);
+                                }}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                Delete
+                              </RowAction>
+                            </StaffAction>
                           </>
                         )}
                       </RowActionsMenu>

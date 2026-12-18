@@ -1,3 +1,4 @@
+import LoginPasswordInput from '@/components/ui/LoginPasswordInput';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from "sweetalert2";
@@ -6,6 +7,7 @@ import useApiManager from '@/api/useApiManager';
 import { useAuth } from '@/lib/auth';
 import type { User } from '@/types';
 import { estatePath } from '@/lib/estateRoutes';
+import { findStaffRole, readSessionClaims } from '@/lib/sessionRole';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -42,8 +44,6 @@ const AdminLogin = () => {
     try {
       const response = await loginRequest({ email, password });
 
-      console.log('ADMIN LOGIN RESPONSE:', response);
-
       const payload = response?.data ?? response;
       const token: string = payload?.token || '';
 
@@ -57,24 +57,33 @@ const AdminLogin = () => {
         return;
       }
 
-      const managerData = payload?.manager;
+      const admin = payload?.admin ?? payload?.manager;
+      const claims = readSessionClaims(token);
+      const roleId = claims.roleId ?? admin?.roleId;
+      const role = findStaffRole(admin?.role, roleId);
       const estates: any[] = payload?.estates || [];
 
       // Use the estate returned by the API, or the entered code.
-      const activeEstateCode = estates[0]?.estateCode || estateCode.trim();
+      const activeEstateCode = claims.estateCode || estateCode.trim();
 
       const userData: User = {
-        id: managerData?.id || '',
+        id: admin?.id || '',
         name:
-          [managerData?.firstName, managerData?.lastName]
+          [admin?.firstName, admin?.lastName]
             .filter(Boolean)
-            .join(' ') || 'Estate Manager',
-        email: managerData?.email || email,
-        role: managerData?.role || 'Admin',
+            .join(' ') || 'Estate Staff',
+        email: admin?.email || email,
+        role: role?.name || '',
+        accountType: 'staff',
+        roleId: roleId ?? role?.id,
+        roleEstateCode: activeEstateCode,
+        permissions: role?.permissions,
       };
 
       localStorage.setItem('est_code', activeEstateCode);
-      localStorage.setItem('estates', JSON.stringify(estates));
+      localStorage.setItem('estates', JSON.stringify(
+        estates.filter((estate) => estate.estateCode === activeEstateCode),
+      ));
 
       login(token, userData);
 
@@ -201,6 +210,7 @@ const AdminLogin = () => {
               }}
             />
           </div>
+          <LoginPasswordInput value={password} onChange={setPassword} />
 
           <div className="flex justify-end">
             <a

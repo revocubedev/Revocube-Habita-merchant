@@ -1,8 +1,10 @@
 import { Loader2, Mail } from 'lucide-react';
 import Card, { CardContent } from '@/components/ui/Card';
+import { useStaffPermissions } from '@/lib/staffPermissions';
 import { useGetEmailPreferences, useUpdateEmailPreferences, type EmailPreference } from '@/api/api_controllers/emailPreferenceController';
 
 const EmailNotification = () => {
+  const { can } = useStaffPermissions();
   const { data: preferences, isPending, isError, isFetching, refetch } = useGetEmailPreferences();
   const { updatePreferences, isLoading: saving } = useUpdateEmailPreferences();
   const togglePreference = async (preference: EmailPreference) => {
@@ -49,7 +51,7 @@ const EmailNotification = () => {
                     type="button" role="switch" aria-checked={preference.isEnabled}
                     aria-labelledby={`label-${preference.notificationType}`}
                     aria-describedby={`description-${preference.notificationType}`}
-                    disabled={saving || isFetching}
+                    disabled={!can('email-notification:update') || saving || isFetching}
                     onClick={() => void togglePreference(preference)}
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${preference.isEnabled ? 'bg-[#f30100]' : 'bg-gray-300'}`}
                   >

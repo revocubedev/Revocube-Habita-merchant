@@ -1,3 +1,4 @@
+import { StaffAction, useStaffPermissions } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { confirmAction, showAlert } from '@/lib/dialog';
@@ -17,10 +18,12 @@ import {
 import * as XLSX from "xlsx";
 import RowActionsMenu, { RowAction } from "@/components/ui/RowActionsMenu";
 import Button from "@/components/ui/Button";
+import { useGetPendingEstateJoinRequestCount } from "@/api/api_controllers/joinRequests";
 import Input from "@/components/ui/Input";
 import {
   type Member,
   type MemberRelation,
+  type MemberStatus,
   useGetMembers,
   useRemoveEstateMember,
   useRestoreEstateMember,
@@ -44,21 +47,35 @@ const relationName = (
 };
 
 type ActionStatus = {
-  phase: "success" | "error";
+  phase: MemberStatus;
   message: string;
 };
 
 const backendStatus = (member: Member): ActionStatus => {
-  if (member.isRemoved || member.removed)
-    return { phase: "error", message: "Removed" };
-  if (
-    member.isSuspended ||
-    member.suspended ||
-    member.status?.toLowerCase() === "suspended"
-  ) {
-    return { phase: "error", message: "Suspended" };
+  const status = member.status?.trim().toUpperCase();
+
+  if (status === "LEFT") {
+    return { phase: "LEFT", message: "Left" };
   }
-  return { phase: "success", message: member.status ?? "Active" };
+
+  if (status === "SUSPENDED") {
+    return { phase: "SUSPENDED", message: "Suspended" };
+  }
+
+  if (status === "ACTIVE") {
+    return { phase: "ACTIVE", message: "Active" };
+  }
+
+  // Fallback for older API responses that may still use boolean fields.
+  if (member.isRemoved || member.removed) {
+    return { phase: "LEFT", message: "Left" };
+  }
+
+  if (member.isSuspended || member.suspended) {
+    return { phase: "SUSPENDED", message: "Suspended" };
+  }
+
+  return { phase: "ACTIVE", message: "Active" };
 };
 
 /** Each menu uses the row's member.id for all membership-state requests. */
@@ -113,52 +130,60 @@ const MemberActions = ({
             View
           </RowAction>
 
-          <RowAction
-            disabled={isBusy}
-            onClick={() =>
-              run(
-                suspend.suspendEstateMember,
-                "Suspending",
-                close,
-                true
-              )
-            }
-          >
-            <img src="/assets/edit.svg" alt="" width={16} height={16} />
-            {suspend.isLoading ? "Suspending..." : "Suspend"}
-          </RowAction>
-          <RowAction
-            disabled={isBusy}
-            onClick={() =>
-              run(
-                unsuspend.unsuspendEstateMember,
-                "Unsuspending",
-                close
-              )
-            }
-          >
-            <img src="/assets/edit.svg" alt="" width={16} height={16} />
-            {unsuspend.isLoading ? "Unsuspending..." : "Unsuspend"}
-          </RowAction>
-          <RowAction
-            disabled={isBusy}
-            onClick={() =>
-              run(restore.restoreEstateMember, "Restoring", close)
-            }
-          >
-            <img src="/assets/view.svg" alt="" width={16} height={16} />
-            {restore.isLoading ? "Restoring..." : "Restore"}
-          </RowAction>
-          <RowAction
-            danger
-            disabled={isBusy}
-            onClick={() =>
-              run(remove.removeEstateMember, "Removing", close, true)
-            }
-          >
-            <img src="/assets/delete.svg" alt="" width={16} height={16} />
-            {remove.isLoading ? "Removing..." : "Remove"}
-          </RowAction>
+          <StaffAction permissions={['member:update', 'members:update', 'tenant:update']}>
+            <RowAction
+              disabled={isBusy}
+              onClick={() =>
+                run(
+                  suspend.suspendEstateMember,
+                  "Suspending",
+                  close,
+                  true
+                )
+              }
+            >
+              <img src="/assets/edit.svg" alt="" width={16} height={16} />
+              {suspend.isLoading ? "Suspending..." : "Suspend"}
+            </RowAction>
+          </StaffAction>
+          <StaffAction permissions={['member:update', 'members:update', 'tenant:update']}>
+            <RowAction
+              disabled={isBusy}
+              onClick={() =>
+                run(
+                  unsuspend.unsuspendEstateMember,
+                  "Unsuspending",
+                  close
+                )
+              }
+            >
+              <img src="/assets/edit.svg" alt="" width={16} height={16} />
+              {unsuspend.isLoading ? "Unsuspending..." : "Unsuspend"}
+            </RowAction>
+          </StaffAction>
+          <StaffAction permissions={['member:update', 'members:update', 'tenant:update']}>
+            <RowAction
+              disabled={isBusy}
+              onClick={() =>
+                run(restore.restoreEstateMember, "Restoring", close)
+              }
+            >
+              <img src="/assets/view.svg" alt="" width={16} height={16} />
+              {restore.isLoading ? "Restoring..." : "Restore"}
+            </RowAction>
+          </StaffAction>
+          <StaffAction permissions={['member:delete', 'members:delete', 'tenant:delete']}>
+            <RowAction
+              danger
+              disabled={isBusy}
+              onClick={() =>
+                run(remove.removeEstateMember, "Removing", close, true)
+              }
+            >
+              <img src="/assets/delete.svg" alt="" width={16} height={16} />
+              {remove.isLoading ? "Removing..." : "Remove"}
+            </RowAction>
+          </StaffAction>
         </>
       )}
     </RowActionsMenu>
@@ -166,7 +191,10 @@ const MemberActions = ({
 };
 
 const Members = () => {
+  const { can } = useStaffPermissions();
   const navigate = useNavigate();
+  const { data: pendingJoinRequestCount = 0 } =
+    useGetPendingEstateJoinRequestCount(can('join-request:view'));
   const [searchQuery, setSearchQuery] = useState("");
   const [showColumnMenu, setShowColumnMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -230,10 +258,10 @@ const Members = () => {
       case "Joined Date":
         return member.joinedAt
           ? new Date(member.joinedAt).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
           : "—";
 
       case "Property":
@@ -486,13 +514,21 @@ const Members = () => {
         >
           Members List
         </h2>
-        <Button
-          variant="outline"
-          className="border-brand-text"
-          onClick={() => navigate("join-requests")}
-        >
-          Join Requests
-        </Button>
+        <StaffAction permissions={['join-request:view']}>
+          <Button
+            variant="outline"
+            className="border-brand-text"
+            onClick={() => navigate("join-requests")}
+          >
+            Join Requests
+            {pendingJoinRequestCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white">
+                {pendingJoinRequestCount}
+                <span className="sr-only"> pending</span>
+              </span>
+            )}
+          </Button>
+        </StaffAction>
       </div>
 
       <Card
@@ -652,8 +688,8 @@ const Members = () => {
                       {isLoading
                         ? <LoadingState label="Loading members..." />
                         : isError
-                        ? "Could not load members."
-                        : "No members found."}
+                          ? "Could not load members."
+                          : "No members found."}
                     </TableCell>
                   </TableRow>
                 )}
@@ -672,9 +708,8 @@ const Members = () => {
                                 .toUpperCase()}
                             </div>
                             {member.name ??
-                              (`${member.firstName ?? ""} ${
-                                member.lastName ?? ""
-                              }`.trim() ||
+                              (`${member.firstName ?? ""} ${member.lastName ?? ""
+                                }`.trim() ||
                                 "—")}
                           </div>
                         </TableCell>
@@ -693,13 +728,13 @@ const Members = () => {
                         <TableCell className="px-6 text-[#5f5f5f]">
                           {member.joinedAt
                             ? new Date(member.joinedAt).toLocaleDateString(
-                                "en-GB",
-                                {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                }
-                              )
+                              "en-GB",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )
                             : "—"}
                         </TableCell>
                       )}
@@ -716,14 +751,18 @@ const Members = () => {
                       {visibleColumns.includes("Status") &&
                         (() => {
                           const status = backendStatus(member);
+
+                          const statusColors: Record<MemberStatus, string> = {
+                            ACTIVE: "bg-green-50 text-green-700",
+                            SUSPENDED: "bg-orange-50 text-orange-700",
+                            LEFT: "bg-red-50 text-red-600",
+                          };
+
                           return (
                             <TableCell className="px-6">
                               <span
-                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                                  status.phase === "error"
-                                    ? "bg-red-50 text-red-600"
-                                    : "bg-green-50 text-green-700"
-                                }`}
+                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusColors[status.phase]
+                                  }`}
                               >
                                 {status.message}
                               </span>

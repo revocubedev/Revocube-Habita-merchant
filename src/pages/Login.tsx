@@ -1,3 +1,4 @@
+import LoginPasswordInput from '@/components/ui/LoginPasswordInput';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -76,6 +77,7 @@ const Login = () => {
         name: `${manager.firstName} ${manager.lastName}`.trim(),
         email: manager.email,
         role: '',
+        accountType: 'manager',
       };
 
       // Set before navigating: hooks read "est_code" from localStorage
@@ -174,6 +176,7 @@ const Login = () => {
               }}
             />
           </div>
+          <LoginPasswordInput value={password} onChange={setPassword} />
 
           <div className="flex justify-end">
             <a

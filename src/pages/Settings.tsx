@@ -13,8 +13,12 @@ import ProfileTab from '@/components/portal/ProfileTab';
 import PasswordTab from '@/components/portal/PasswordTab';
 import TwoFactorTab from '@/components/portal/TwoFactorTab';
 import InitiatePayment from '@/components/finance/IntiatePayment';
+import { useStaffPermissions } from '@/lib/staffPermissions';
 
 const Settings = () => {
+  const { can } = useStaffPermissions();
+  const canInviteAdmin = can('estate-admin:create', 'user:create', 'users:create');
+  const canManagePayment = can('billing:create', 'subscription:update');
   const [activeTab, setActiveTab] = useState('User Profile');
   const [fullName, setFullName] = useState('');
   // const [currentPage] = useState(1);
@@ -24,7 +28,7 @@ const Settings = () => {
   const { data: rolesData, isLoading: rolesLoading } = useGetAdminRoles({
     page: 1,
     perPage: 100,
-    enabled: activeTab === 'Admin Management',
+    enabled: canInviteAdmin && activeTab === 'Admin Management',
   });
 
   const { inviteAdmin, isLoading } = useInviteAdmin();
@@ -37,6 +41,7 @@ const Settings = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canInviteAdmin) return;
     const [firstName, ...rest] = fullName.trim().split(/\s+/);
 
     try {
@@ -117,7 +122,10 @@ const Settings = () => {
         {/* Left Sidebar - Tabs */}
         <div className="w-72 flex-shrink-0">
           <div className="bg-card rounded-lg overflow-hidden">
-            {tabs.map((tab) => (
+            {tabs.filter(({ id }) =>
+              (id !== 'Admin Management' || canInviteAdmin) &&
+              (id !== 'Payment' || canManagePayment),
+            ).map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
@@ -165,7 +173,7 @@ const Settings = () => {
             </div>
           )}
 
-          {activeTab === 'Admin Management' && (
+          {canInviteAdmin && activeTab === 'Admin Management' && (
             <form
               onSubmit={handleSubmit}
               className="bg-card border border-border rounded-lg p-6"
@@ -299,7 +307,7 @@ const Settings = () => {
           {activeTab === 'Two-Factor Auth' && <TwoFactorTab />}
 
           {/* Payment Settings */}
-          {activeTab === 'Payment' && (
+          {canManagePayment && activeTab === 'Payment' && (
             <div
               className="bg-card border border-border rounded-lg p-6"
               style={{ borderColor: '#e3e3e3', borderRadius: '12px' }}

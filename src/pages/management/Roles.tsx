@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from 'react';
 import { Plus, Search, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
@@ -68,19 +69,21 @@ const Roles = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <Button
-          leftIcon={<Plus className="w-4 h-4" />}
-          onClick={() => setIsCreateOpen(true)}
-          className="text-sm text-white transition-colors"
-          style={{
-            fontFamily: 'Poppins',
-            borderRadius: '8px',
-            backgroundColor: '#f30100',
-            border: 'none',
-          }}
-        >
-          Create Role
-        </Button>
+        <StaffAction permissions={['role:create', 'platform-role:create']}>
+          <Button
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setIsCreateOpen(true)}
+            className="text-sm text-white transition-colors"
+            style={{
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              backgroundColor: '#f30100',
+              border: 'none',
+            }}
+          >
+            Create Role
+          </Button>
+        </StaffAction>
       </div>
 
       <Card>
@@ -161,28 +164,32 @@ const Roles = () => {
                             borderColor: '#e3e3e3',
                           }}
                         >
-                          <button
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2"
-                            style={{ fontFamily: 'Poppins' }}
-                            onClick={() => {
-                              setActionMenuId(null);
-                              setEditingRole(role);
-                            }}
-                          >
-                            <Edit className="w-4 h-4" />
-                            Edit
-                          </button>
-                          <button
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2 text-danger"
-                            style={{ fontFamily: 'Poppins', color: '#f30100' }}
-                            onClick={() => {
-                              setActionMenuId(null);
-                              setDeletingRole(role);
-                            }}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            Delete
-                          </button>
+                          <StaffAction permissions={['role:update', 'platform-role:update']}>
+                            <button
+                              className="w-full px-3 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2"
+                              style={{ fontFamily: 'Poppins' }}
+                              onClick={() => {
+                                setActionMenuId(null);
+                                setEditingRole(role);
+                              }}
+                            >
+                              <Edit className="w-4 h-4" />
+                              Edit
+                            </button>
+                          </StaffAction>
+                          <StaffAction permissions={['role:delete', 'platform-role:delete']}>
+                            <button
+                              className="w-full px-3 py-2 text-left text-sm hover:bg-brand-light flex items-center gap-2 text-danger"
+                              style={{ fontFamily: 'Poppins', color: '#f30100' }}
+                              onClick={() => {
+                                setActionMenuId(null);
+                                setDeletingRole(role);
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              Delete
+                            </button>
+                          </StaffAction>
                         </div>
                       )}
                     </div>

@@ -33,6 +33,16 @@ export interface JoinRequestPagination {
 
 const QUERY_KEY = 'estate_join_requests';
 
+export const useGetPendingEstateJoinRequestCount = (enabled = true) =>
+  useGetApiManager<number>({
+    queryKey: [QUERY_KEY, 'count'],
+    endpoint: 'join/count',
+    isAuth: true,
+    isCode: true,
+    enabled,
+    select: (response) => response.data.pending,
+  });
+
 export const useGetEstateJoinRequests = () => {
   const query = useGetApiManager({
     queryKey: [QUERY_KEY],

@@ -4,6 +4,10 @@ export interface User {
   name: string;
   email: string;
   role: string;
+  accountType?: 'manager' | 'staff';
+  roleId?: string;
+  roleEstateCode?: string;
+  permissions?: string[];
   avatar?: string;
 }
 

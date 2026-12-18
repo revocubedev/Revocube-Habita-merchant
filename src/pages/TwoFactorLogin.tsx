@@ -90,6 +90,7 @@ const TwoFactorLogin = () => {
         name: `${manager.firstName} ${manager.lastName}`.trim(),
         email: manager.email,
         role: '',
+        accountType: 'manager',
       };
 
       localStorage.setItem('est_code', estateCode);

@@ -2,6 +2,7 @@ import { NavLink, useLocation, useParams } from 'react-router-dom';
 import { LogOut, ChevronRight } from 'lucide-react';
 import { navItems, userProfile } from '@/lib/navigation';
 import { useAuth } from '@/lib/auth';
+import { useStaffPermissions } from '@/lib/staffPermissions';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { estatePath } from '@/lib/estateRoutes';
@@ -16,6 +17,7 @@ const Sidebar = ({ isOpen, onToggle, onLogout }: SidebarProps) => {
   const location = useLocation();
   const { estateCode = '' } = useParams();
   const { user } = useAuth();
+  const { navigation } = useStaffPermissions();
 
   const displayName = user?.name || userProfile.name;
   const displayEmail = user?.email || userProfile.email;
@@ -165,7 +167,7 @@ const Sidebar = ({ isOpen, onToggle, onLogout }: SidebarProps) => {
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
-          {navItems.map((item) => renderNavItem(item))}
+          {navigation.map((item) => renderNavItem(item))}
         </nav>
 
         {/* User Profile */}
