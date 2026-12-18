@@ -1,5 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import type { AuthContextType, User } from '@/types';
+import { useQueryClient } from '@tanstack/react-query';
+import { readSessionClaims } from './sessionRole';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -9,6 +11,7 @@ const readStoredUser = (): User | null => {
   if (!token || !storedUser) return null;
   try {
     const parsed = JSON.parse(storedUser);
+    const claims = readSessionClaims(token);
     const name =
       parsed.name ||
       [parsed.firstName, parsed.lastName].filter(Boolean).join(" ") ||
@@ -19,6 +22,12 @@ const readStoredUser = (): User | null => {
       name,
       email: parsed.email || "",
       role: parsed.role ?? parsed.accountType ?? "",
+      accountType: claims.userType === 'ESTATE_MANAGER'
+        ? 'manager'
+        : claims.userType === 'ESTATE_ADMIN' ? 'staff' : parsed.accountType,
+      roleId: claims.roleId ?? parsed.roleId,
+      roleEstateCode: claims.estateCode ?? parsed.roleEstateCode,
+      permissions: parsed.permissions,
       avatar: parsed.avatar,
     };
   } catch {
@@ -29,12 +38,14 @@ const readStoredUser = (): User | null => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const queryClient = useQueryClient();
   // Read the saved session synchronously so a page reload doesn't
   // render signed-out (and redirect to /login) before it's restored.
   const [user, setUser] = useState<User | null>(readStoredUser);
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!readStoredUser());
 
   const login = (token: string, userData: User) => {
+    queryClient.clear();
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
@@ -42,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const logout = () => {
+    queryClient.clear();
     setUser(null);
     setIsAuthenticated(false);
     localStorage.removeItem('token');

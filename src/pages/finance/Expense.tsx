@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import DatePicker from '@/components/ui/DatePicker';
 import LoadingState from '@/components/ui/LoadingState';
 import FileUpload from '@/components/ui/FileUpload';
@@ -304,30 +305,34 @@ function ExpenseActions({
               View
             </RowAction>
 
-            <RowAction
-              disabled={isLoading}
-              className="h-9 whitespace-nowrap rounded-[5px] px-4 text-[#5f5f5f]"
-              onClick={() => {
-                close();
-                onEdit();
-              }}
-            >
-              <img src="/assets/edit.svg" alt="" width={14} height={14} />
-              Edit
-            </RowAction>
+            <StaffAction permissions={['expense:update']}>
+              <RowAction
+                disabled={isLoading}
+                className="h-9 whitespace-nowrap rounded-[5px] px-4 text-[#5f5f5f]"
+                onClick={() => {
+                  close();
+                  onEdit();
+                }}
+              >
+                <img src="/assets/edit.svg" alt="" width={14} height={14} />
+                Edit
+              </RowAction>
+            </StaffAction>
 
-            <RowAction
-              disabled={isLoading}
-              className="h-9 whitespace-nowrap rounded-[5px] px-4 text-[#ff383c] hover:bg-[#fff5f5]"
-              onClick={() => {
-                close();
-                setError('');
-                setIsOpen(true);
-              }}
-            >
-              <img src="/assets/delete.svg" alt="" width={14} height={14} />
-              Delete
-            </RowAction>
+            <StaffAction permissions={['expense:delete']}>
+              <RowAction
+                disabled={isLoading}
+                className="h-9 whitespace-nowrap rounded-[5px] px-4 text-[#ff383c] hover:bg-[#fff5f5]"
+                onClick={() => {
+                  close();
+                  setError('');
+                  setIsOpen(true);
+                }}
+              >
+                <img src="/assets/delete.svg" alt="" width={14} height={14} />
+                Delete
+              </RowAction>
+            </StaffAction>
           </>
         )}
       </RowActionsMenu>
@@ -1274,15 +1279,17 @@ export default function Expense() {
           Expense List
         </h1>
 
-        <Button
-          type="button"
-          disabled={!code.trim()}
-          onClick={() => setModal({ mode: "create" })}
-          leftIcon={<Plus className="h-[18px] w-[18px]" />}
-          className="h-11 bg-[#f30100] px-4 text-sm font-medium text-white hover:bg-[#d90100]"
-        >
-          Create Expense
-        </Button>
+        <StaffAction permissions={['expense:create']}>
+          <Button
+            type="button"
+            disabled={!code.trim()}
+            onClick={() => setModal({ mode: "create" })}
+            leftIcon={<Plus className="h-[18px] w-[18px]" />}
+            className="h-11 bg-[#f30100] px-4 text-sm font-medium text-white hover:bg-[#d90100]"
+          >
+            Create Expense
+          </Button>
+        </StaffAction>
       </div>
 
       {loadError && (

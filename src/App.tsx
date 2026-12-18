@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { StaffPermissionsProvider } from '@/lib/staffPermissions';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 import PageLayout from '@/components/layout/PageLayout';
 import Login from '@/pages/Login';
@@ -90,7 +91,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
     return <Navigate to={estatePath(defaultCode)} replace />;
   }
 
-  return <ActiveEstate code={estateCode}>{children}</ActiveEstate>;
+  return <ActiveEstate key={estateCode} code={estateCode}>{children}</ActiveEstate>;
 }
 
 function ActiveEstate({ code, children }: { code: string; children: React.ReactNode }) {
@@ -129,7 +130,9 @@ function AppContent() {
         path="/:estateCode"
         element={
           <RequireAuth>
-            <PageLayout theme={theme} toggleTheme={toggleTheme} />
+            <StaffPermissionsProvider>
+              <PageLayout theme={theme} toggleTheme={toggleTheme} />
+            </StaffPermissionsProvider>
           </RequireAuth>
         }
       >

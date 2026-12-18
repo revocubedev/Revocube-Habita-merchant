@@ -1,3 +1,4 @@
+import LoginPasswordInput from '@/components/ui/LoginPasswordInput';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -76,6 +77,7 @@ const Login = () => {
         name: `${manager.firstName} ${manager.lastName}`.trim(),
         email: manager.email,
         role: '',
+        accountType: 'manager',
       };
 
       // Set before navigating: hooks read "est_code" from localStorage
@@ -153,27 +155,7 @@ const Login = () => {
             />
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-medium mb-2"
-              style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
-            >
-              Password
-            </label>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#f30100]/20 transition-colors"
-              style={{
-                fontFamily: 'Poppins',
-                borderColor: '#e3e3e3',
-                height: '48px',
-              }}
-            />
-          </div>
+          <LoginPasswordInput value={password} onChange={setPassword} />
 
           <div className="flex justify-end">
             <a

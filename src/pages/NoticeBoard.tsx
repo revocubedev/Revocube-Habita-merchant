@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from 'react';
 import { MoreHorizontal, Download, Edit, Trash2 } from 'lucide-react';
@@ -83,18 +84,20 @@ const NoticeBoard = () => {
         >
           Note List
         </h2>
-        <button
-          onClick={() => setIsAddOpen(true)}
-          className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
-          style={{
-            fontFamily: 'Poppins',
-            borderRadius: '8px',
-            backgroundColor: '#f30100',
-            border: 'none',
-          }}
-        >
-          + Create Notice
-        </button>
+        <StaffAction permissions={['notice:create']}>
+          <button
+            onClick={() => setIsAddOpen(true)}
+            className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
+            style={{
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              backgroundColor: '#f30100',
+              border: 'none',
+            }}
+          >
+            + Create Notice
+          </button>
+        </StaffAction>
       </div>
 
       {isLoading && (
@@ -159,31 +162,35 @@ const NoticeBoard = () => {
                       className="absolute right-0 top-full mt-1 w-40 bg-card border border-border rounded-lg shadow-lg p-1 z-10"
                       style={{ borderColor: '#e3e3e3', borderRadius: '8px' }}
                     >
-                      <button
-                        onClick={() => {
-                          setEditingNotice(notice);
-                          setShowCardMenu(null);
-                        }}
-                        className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded flex items-center gap-2"
-                      >
-                        <Edit className="w-4 h-4" />
-                        Edit Notice
-                      </button>
+                      <StaffAction permissions={['notice:update']}>
+                        <button
+                          onClick={() => {
+                            setEditingNotice(notice);
+                            setShowCardMenu(null);
+                          }}
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded flex items-center gap-2"
+                        >
+                          <Edit className="w-4 h-4" />
+                          Edit Notice
+                        </button>
+                      </StaffAction>
                       <button className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded flex items-center gap-2">
                         <Download className="w-4 h-4" />
                         Download
                       </button>
-                      <button
-                        onClick={() => {
-                          setDeletingNotice(notice);
-                          setShowCardMenu(null);
-                        }}
-                        className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded flex items-center gap-2 text-brand-text"
-                        style={{ color: '#f30100' }}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        Delete
-                      </button>
+                      <StaffAction permissions={['notice:delete']}>
+                        <button
+                          onClick={() => {
+                            setDeletingNotice(notice);
+                            setShowCardMenu(null);
+                          }}
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-brand-light rounded flex items-center gap-2 text-brand-text"
+                          style={{ color: '#f30100' }}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Delete
+                        </button>
+                      </StaffAction>
                     </div>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 import LoadingState from '@/components/ui/LoadingState';
+import { useStaffPermissions } from '@/lib/staffPermissions';
 
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -24,6 +25,7 @@ import {
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 
 const EstateRules = () => {
+  const { can } = useStaffPermissions();
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [scale, setScale] = useState<number>(1.0);
@@ -77,6 +79,7 @@ const EstateRules = () => {
 
   // Open File Picker
   const handleUploadClick = () => {
+    if (!canUpload) return;
     fileInputRef.current?.click();
   };
 
@@ -88,7 +91,7 @@ const EstateRules = () => {
 
     event.target.value = '';
 
-    if (!file) return;
+    if (!file || !canUpload) return;
 
     if (file.type !== 'application/pdf') {
       setUploadError('Please select a PDF document.');
@@ -141,6 +144,8 @@ const EstateRules = () => {
     setPageNumber((prev) => Math.min(prev + 1, numPages));
   };
 
+  const canUpload = pdfFile ? can('estate-rules:update') : can('estate-rules:create');
+
   return (
     <div className="space-y-4">
       {/* Main Heading */}
@@ -185,8 +190,7 @@ const EstateRules = () => {
             </a>
           )}
 
-          {/* Upload Button */}
-          <button
+          {canUpload && <button
             onClick={handleUploadClick}
             disabled={isUploading}
             className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2 disabled:opacity-50"
@@ -199,7 +203,7 @@ const EstateRules = () => {
           >
             <Upload className="w-4 h-4" />
             {isUploading ? 'Uploading...' : 'Upload New Rules'}
-          </button>
+          </button>}
         </div>
 
         <input
@@ -388,7 +392,7 @@ const EstateRules = () => {
                       'Check your connection and try again.'
                     : 'Upload a PDF to share your estate rules with residents.'}
                 </p>
-                <button
+                {(isRulesError || canUpload) && <button
                   type="button"
                   onClick={
                     isRulesError ? () => void reloadRules() : handleUploadClick
@@ -404,7 +408,7 @@ const EstateRules = () => {
                     : isUploading
                       ? 'Uploading...'
                       : 'Upload PDF'}
-                </button>
+                </button>}
               </>
             )}
           </div>

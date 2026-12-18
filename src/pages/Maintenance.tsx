@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import Modal from '@/components/ui/Modal';
@@ -343,14 +344,16 @@ const Maintenance = () => {
           Maintenance Request
         </h2>
 
-        <button
-          type="button"
-          onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-white"
-          style={{ ...FONT, backgroundColor: BRAND }}
-        >
-          + Create Maintenance Request
-        </button>
+        <StaffAction permissions={['maintenance:create']}>
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-white"
+            style={{ ...FONT, backgroundColor: BRAND }}
+          >
+            + Create Maintenance Request
+          </button>
+        </StaffAction>
       </div>
 
       <Card
@@ -799,15 +802,17 @@ const Maintenance = () => {
               )}
 
               {repairDetails.status === 'PENDING' && (
-                <button
-                  type="button"
-                  disabled={isApproving}
-                  onClick={handleApprove}
-                  className="w-full rounded-lg py-3 text-white disabled:opacity-50"
-                  style={{ backgroundColor: BRAND }}
-                >
-                  {isApproving ? 'Approving...' : 'Approve Request'}
-                </button>
+                <StaffAction permissions={['maintenance:update']}>
+                  <button
+                    type="button"
+                    disabled={isApproving}
+                    onClick={handleApprove}
+                    className="w-full rounded-lg py-3 text-white disabled:opacity-50"
+                    style={{ backgroundColor: BRAND }}
+                  >
+                    {isApproving ? 'Approving...' : 'Approve Request'}
+                  </button>
+                </StaffAction>
               )}
             </div>
           ) : (

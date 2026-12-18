@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from 'react';
 import {
@@ -130,18 +131,20 @@ const Users = () => {
         >
           Users List
         </h2>
-        <Button
-          onClick={() => setIsCreateOpen(true)}
-          className="text-sm text-white transition-colors"
-          style={{
-            fontFamily: 'Poppins',
-            borderRadius: '8px',
-            backgroundColor: '#f30100',
-            border: 'none',
-          }}
-        >
-          + Create User
-        </Button>
+        <StaffAction permissions={['user:create', 'users:create', 'estate-admin:create']}>
+          <Button
+            onClick={() => setIsCreateOpen(true)}
+            className="text-sm text-white transition-colors"
+            style={{
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              backgroundColor: '#f30100',
+              border: 'none',
+            }}
+          >
+            + Create User
+          </Button>
+        </StaffAction>
       </div>
 
       <div className="flex items-center gap-3">
@@ -355,51 +358,59 @@ const Users = () => {
                             </RowAction>
 
                             {/* Edit User */}
-                            <RowAction
-                              onClick={() => {
-                                close();
-                                setEditingUser(user);
-                              }}
-                            >
-                              <Edit className="w-4 h-4" />
-                              Edit
-                            </RowAction>
+                            <StaffAction permissions={['user:update', 'users:update', 'estate-admin:update']}>
+                              <RowAction
+                                onClick={() => {
+                                  close();
+                                  setEditingUser(user);
+                                }}
+                              >
+                                <Edit className="w-4 h-4" />
+                                Edit
+                              </RowAction>
+                            </StaffAction>
 
                             {/* Suspend User */}
                             {isSuspended(user) ? (
-                              <RowAction
-                                onClick={() => {
-                                  close();
-                                  setUnSuspendingUser(user);
-                                }}
-                              >
-                                <UserCheck className="w-4 h-4" />
-                                Unsuspend
-                              </RowAction>
+                              <StaffAction permissions={['user:update', 'users:update', 'estate-admin:update']}>
+                                <RowAction
+                                  onClick={() => {
+                                    close();
+                                    setUnSuspendingUser(user);
+                                  }}
+                                >
+                                  <UserCheck className="w-4 h-4" />
+                                  Unsuspend
+                                </RowAction>
+                              </StaffAction>
                             ) : (
-                              <RowAction
-                                danger
-                                onClick={() => {
-                                  close();
-                                  setSuspendingUser(user);
-                                }}
-                              >
-                                <Ban className="w-4 h-4" />
-                                Suspend
-                              </RowAction>
+                              <StaffAction permissions={['user:update', 'users:update', 'estate-admin:update']}>
+                                <RowAction
+                                  danger
+                                  onClick={() => {
+                                    close();
+                                    setSuspendingUser(user);
+                                  }}
+                                >
+                                  <Ban className="w-4 h-4" />
+                                  Suspend
+                                </RowAction>
+                              </StaffAction>
                             )}
 
                             {user.id !== me?.id && (
-                              <RowAction
-                                danger
-                                onClick={() => {
-                                  close();
-                                  setDeletingUser(user);
-                                }}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                Delete
-                              </RowAction>
+                              <StaffAction permissions={['user:delete', 'users:delete', 'estate-admin:delete']}>
+                                <RowAction
+                                  danger
+                                  onClick={() => {
+                                    close();
+                                    setDeletingUser(user);
+                                  }}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete
+                                </RowAction>
+                              </StaffAction>
                             )}
                           </>
                         )}

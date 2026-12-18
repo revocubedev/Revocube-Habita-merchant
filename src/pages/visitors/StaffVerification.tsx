@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { useState, useEffect } from 'react';
@@ -368,33 +369,37 @@ const StaffVerification = () => {
 
                           {person.isActive !== false && (
                             <>
-                              <RowAction
-                                onClick={() => {
-                                  close();
-                                  setUpdatingStaff({
-                                    staffCode: person.staffCode,
-                                    fullName: person.fullName,
-                                    status: person.status,
-                                  });
-                                }}
-                              >
-                                <RefreshCw className="w-4 h-4" />
-                                Update status
-                              </RowAction>
+                              <StaffAction permissions={['staff:update']}>
+                                <RowAction
+                                  onClick={() => {
+                                    close();
+                                    setUpdatingStaff({
+                                      staffCode: person.staffCode,
+                                      fullName: person.fullName,
+                                      status: person.status,
+                                    });
+                                  }}
+                                >
+                                  <RefreshCw className="w-4 h-4" />
+                                  Update status
+                                </RowAction>
+                              </StaffAction>
 
-                              <RowAction
-                                danger
-                                onClick={() => {
-                                  close();
-                                  setDeactivatingStaff({
-                                    staffCode: person.staffCode,
-                                    fullName: person.fullName,
-                                  });
-                                }}
-                              >
-                                <Ban className="w-4 h-4" />
-                                Deactivate code
-                              </RowAction>
+                              <StaffAction permissions={['staff:delete']}>
+                                <RowAction
+                                  danger
+                                  onClick={() => {
+                                    close();
+                                    setDeactivatingStaff({
+                                      staffCode: person.staffCode,
+                                      fullName: person.fullName,
+                                    });
+                                  }}
+                                >
+                                  <Ban className="w-4 h-4" />
+                                  Deactivate code
+                                </RowAction>
+                              </StaffAction>
                             </>
                           )}
                         </>
