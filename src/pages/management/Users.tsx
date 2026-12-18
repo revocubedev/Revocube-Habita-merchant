@@ -140,7 +140,7 @@ const Users = () => {
             border: 'none',
           }}
         >
-          + Create User
+          + Create Admin
         </Button>
       </div>
 

@@ -17,6 +17,7 @@ import {
   extractDashboard,
   useGetDashboardStats,
 } from '@/api/api_controllers/dashboard';
+import { useAuth } from "@/lib/auth";
 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat('en-NG', {
@@ -38,12 +39,15 @@ const formatCompactCurrency = (amount: number) => {
 };
 
 const Dashboard = () => {
+  const { user } = useAuth();
   const { data, isLoading, isError, error } = useGetDashboardStats();
 
   const dashboard = extractDashboard(data);
   const summary = dashboard?.summary;
 
   const monthly = dashboard?.monthlyAnalysis ?? [];
+
+  const displayName = user?.name || "User";
 
   // Use actual API response for the chart
   const chartData = monthly.map((item) => ({
@@ -74,17 +78,17 @@ const Dashboard = () => {
   return (
     <div className="space-y-6 px-6">
       {/* Welcome Section */}
-      <div style={{ marginTop: '24px' }}>
+      <div style={{ marginTop: "24px" }}>
         <h1
           className="font-display font-semibold text-foreground"
           style={{
-            fontFamily: 'Poppins',
+            fontFamily: "Poppins",
             fontWeight: 600,
-            fontSize: '22px',
-            color: '#393939',
+            fontSize: "22px",
+            color: "#393939",
           }}
         >
-          Welcome Back, Diwura!
+          Welcome Back, {displayName}!
         </h1>
       </div>
 
@@ -93,10 +97,10 @@ const Dashboard = () => {
         <h2
           className="font-display font-semibold text-foreground mb-4"
           style={{
-            fontFamily: 'Poppins',
+            fontFamily: "Poppins",
             fontWeight: 600,
-            fontSize: '20px',
-            color: '#393939',
+            fontSize: "20px",
+            color: "#393939",
           }}
         >
           Overview
@@ -155,22 +159,22 @@ const Dashboard = () => {
       <Card
         className="bg-card border border-border"
         style={{
-          borderRadius: '24px',
-          boxShadow: '0 4px 32px rgba(0, 0, 0, 0.1)',
+          borderRadius: "24px",
+          boxShadow: "0 4px 32px rgba(0, 0, 0, 0.1)",
         }}
       >
         <CardHeader
           className="flex flex-row items-center justify-between pb-4 border-b border-border"
-          style={{ padding: '24px 24px 16px 24px' }}
+          style={{ padding: "24px 24px 16px 24px" }}
         >
           <div>
             <CardTitle
               className="font-display font-medium text-foreground"
               style={{
-                fontFamily: 'Poppins',
+                fontFamily: "Poppins",
                 fontWeight: 500,
-                fontSize: '16px',
-                color: '#4c4c4c',
+                fontSize: "16px",
+                color: "#4c4c4c",
               }}
             >
               Analysis Report
@@ -184,7 +188,7 @@ const Dashboard = () => {
             <div className="flex items-center gap-2">
               <div
                 className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: '#f30100' }}
+                style={{ backgroundColor: "#f30100" }}
               />
               <span className="text-sm text-muted-foreground">
                 Total Income
@@ -194,7 +198,7 @@ const Dashboard = () => {
             <div className="flex items-center gap-2">
               <div
                 className="w-3 h-3 rounded-sm"
-                style={{ backgroundColor: '#300000' }}
+                style={{ backgroundColor: "#300000" }}
               />
               <span className="text-sm text-muted-foreground">
                 Total Expense
@@ -203,7 +207,7 @@ const Dashboard = () => {
           </div>
         </CardHeader>
 
-        <CardContent style={{ padding: '16px 24px 24px 24px' }}>
+        <CardContent style={{ padding: "16px 24px 24px 24px" }}>
           {chartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={350}>
               <AreaChart data={chartData}>
@@ -222,7 +226,7 @@ const Dashboard = () => {
 
                 <XAxis
                   dataKey="month"
-                  tick={{ fontSize: 12, fill: '#717171' }}
+                  tick={{ fontSize: 12, fill: "#717171" }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -230,7 +234,7 @@ const Dashboard = () => {
                 <YAxis
                   domain={[0, (max: number) => Math.max(max, 1)]}
                   tickFormatter={formatCompactCurrency}
-                  tick={{ fontSize: 12, fill: '#717171' }}
+                  tick={{ fontSize: 12, fill: "#717171" }}
                   tickLine={false}
                   axisLine={false}
                   width={75}
@@ -239,13 +243,13 @@ const Dashboard = () => {
                 <Tooltip
                   formatter={(value) => formatCurrency(Number(value))}
                   contentStyle={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e3e3e3',
-                    borderRadius: '8px',
-                    fontFamily: 'Poppins',
-                    fontSize: '12px',
-                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                    padding: '12px',
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #e3e3e3",
+                    borderRadius: "8px",
+                    fontFamily: "Poppins",
+                    fontSize: "12px",
+                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                    padding: "12px",
                   }}
                 />
 
@@ -260,9 +264,9 @@ const Dashboard = () => {
                   dot={false}
                   activeDot={{
                     r: 5,
-                    stroke: '#f30100',
+                    stroke: "#f30100",
                     strokeWidth: 2,
-                    fill: '#ffffff',
+                    fill: "#ffffff",
                   }}
                 />
 
@@ -275,9 +279,9 @@ const Dashboard = () => {
                   dot={false}
                   activeDot={{
                     r: 5,
-                    stroke: '#300000',
+                    stroke: "#300000",
                     strokeWidth: 2,
-                    fill: '#ffffff',
+                    fill: "#ffffff",
                   }}
                 />
               </AreaChart>

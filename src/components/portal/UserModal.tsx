@@ -124,7 +124,7 @@ const UserModal = ({ isOpen, onClose, user }: UserModalProps) => {
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title={isEdit ? 'Edit User' : 'Create User'}
+      title={isEdit ? 'Edit User' : 'Create Admin User'}
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">

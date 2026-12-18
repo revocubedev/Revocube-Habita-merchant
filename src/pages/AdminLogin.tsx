@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Swal from '@/lib/dialog';
+import Swal from "sweetalert2";
+import "sweetalert2/dist/sweetalert2.min.css";
 import useApiManager from '@/api/useApiManager';
 import { useAuth } from '@/lib/auth';
 import type { User } from '@/types';
@@ -101,13 +102,13 @@ const AdminLogin = () => {
     <div
       className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center bg-no-repeat"
       style={{
-        backgroundImage: 'url(/assets/bgauthimg.png)',
-        fontFamily: 'Poppins',
+        backgroundImage: "url(/assets/bgauthimg.png)",
+        fontFamily: "Poppins",
       }}
     >
       <div
         className="w-full max-w-md bg-white rounded-2xl p-8 shadow-2xl"
-        style={{ borderRadius: '24px' }}
+        style={{ borderRadius: "24px" }}
       >
         <div className="mb-8">
           <img
@@ -119,14 +120,14 @@ const AdminLogin = () => {
 
         <h2
           className="text-2xl font-semibold mb-2"
-          style={{ fontFamily: 'Poppins', color: '#393939' }}
+          style={{ fontFamily: "Poppins", color: "#393939" }}
         >
           Welcome back!
         </h2>
 
         <p
           className="text-sm mb-6"
-          style={{ fontFamily: 'Poppins', color: '#777777' }}
+          style={{ fontFamily: "Poppins", color: "#777777" }}
         >
           Please enter your estate code and login details
         </p>
@@ -135,7 +136,7 @@ const AdminLogin = () => {
           <div>
             <label
               className="block text-sm font-medium mb-2"
-              style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
+              style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
             >
               Estate Code
             </label>
@@ -148,9 +149,9 @@ const AdminLogin = () => {
               required
               className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#f30100]/20 transition-colors"
               style={{
-                fontFamily: 'Poppins',
-                borderColor: '#e3e3e3',
-                height: '48px',
+                fontFamily: "Poppins",
+                borderColor: "#e3e3e3",
+                height: "48px",
               }}
             />
           </div>
@@ -158,7 +159,7 @@ const AdminLogin = () => {
           <div>
             <label
               className="block text-sm font-medium mb-2"
-              style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
+              style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
             >
               Email Address
             </label>
@@ -171,9 +172,9 @@ const AdminLogin = () => {
               required
               className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#f30100]/20 transition-colors"
               style={{
-                fontFamily: 'Poppins',
-                borderColor: '#e3e3e3',
-                height: '48px',
+                fontFamily: "Poppins",
+                borderColor: "#e3e3e3",
+                height: "48px",
               }}
             />
           </div>
@@ -181,7 +182,7 @@ const AdminLogin = () => {
           <div>
             <label
               className="block text-sm font-medium mb-2"
-              style={{ fontFamily: 'Poppins', color: '#4c4c4c' }}
+              style={{ fontFamily: "Poppins", color: "#4c4c4c" }}
             >
               Password
             </label>
@@ -194,9 +195,9 @@ const AdminLogin = () => {
               required
               className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#f30100]/20 transition-colors"
               style={{
-                fontFamily: 'Poppins',
-                borderColor: '#e3e3e3',
-                height: '48px',
+                fontFamily: "Poppins",
+                borderColor: "#e3e3e3",
+                height: "48px",
               }}
             />
           </div>
@@ -205,7 +206,7 @@ const AdminLogin = () => {
             <a
               href="#"
               className="text-sm"
-              style={{ fontFamily: 'Poppins', color: '#f30100' }}
+              style={{ fontFamily: "Poppins", color: "#f30100" }}
             >
               Forgot password?
             </a>
@@ -216,25 +217,29 @@ const AdminLogin = () => {
             disabled={isLoading}
             className="w-full text-white transition-colors disabled:opacity-60"
             style={{
-              fontFamily: 'Poppins',
-              borderRadius: '12px',
-              backgroundColor: '#f30100',
-              border: 'none',
-              height: '48px',
-              fontSize: '16px',
+              fontFamily: "Poppins",
+              borderRadius: "12px",
+              backgroundColor: "#f30100",
+              border: "none",
+              height: "48px",
+              fontSize: "16px",
               fontWeight: 500,
             }}
           >
-            {isLoading ? 'Signing in...' : 'Login'}
+            {isLoading ? "Signing in..." : "Login"}
           </button>
         </form>
 
         <p
           className="mt-6 text-center text-sm"
-          style={{ fontFamily: 'Poppins', color: '#777777' }}
+          style={{ fontFamily: "Poppins", color: "#777777" }}
         >
-          Don't have an account?{' '}
-          <a href="#" className="font-medium" style={{ color: '#f30100' }}>
+          Don't have an account?{" "}
+          <a
+            href="/estate-registration"
+            className="font-medium"
+            style={{ color: "#f30100" }}
+          >
             Sign up
           </a>
         </p>

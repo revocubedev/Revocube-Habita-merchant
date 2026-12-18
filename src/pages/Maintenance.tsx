@@ -40,6 +40,7 @@ import {
 import CreateRepairRequestModal from '@/components/portal/AddRepairRequestModal';
 import { useGetMembers } from '@/api/api_controllers/members';
 import { extractTypes, useGetIssueTypes } from '@/api/api_controllers/types';
+import * as XLSX from "xlsx";
 
 const DEFAULT_COLUMNS = [
   'Property',
@@ -111,7 +112,7 @@ const getStatusBadgeStyle = (status: string) => {
 };
 
 const Maintenance = () => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [showColumnMenu, setShowColumnMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showFilterMenu, setShowFilterMenu] = useState(false);
@@ -119,7 +120,7 @@ const Maintenance = () => {
     useState<string[]>(DEFAULT_COLUMNS);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [statusFilter, setStatusFilter] = useState('All Request');
+  const [statusFilter, setStatusFilter] = useState("All Request");
   const [selectedRepairId, setSelectedRepairId] = useState<string | null>(null);
   const [updatingRepair, setUpdatingRepair] = useState<{
     id: string;
@@ -128,7 +129,7 @@ const Maintenance = () => {
   } | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const visibleColumnCount = visibleColumns.length + 1;
-  const UPDATABLE_STATUSES = ['PENDING', 'APPROVED', 'COMPLETED'];
+  const UPDATABLE_STATUSES = ["PENDING", "APPROVED", "COMPLETED"];
 
   const {
     data: repairsResponse,
@@ -150,7 +151,7 @@ const Maintenance = () => {
 
   // Fetch maintainers
   const { data: maintainersResponse, isLoading: isLoadingMaintainers } =
-    useGetRepairMaintainers();
+    useGetRepairs({ page: 1, perPage: 100 });
 
   // Normalize dropdown options
   const members = useMemo(
@@ -159,8 +160,8 @@ const Maintenance = () => {
         id: member.id,
         name:
           member.name ||
-          [member.firstName, member.lastName].filter(Boolean).join(' ') ||
-          'Unnamed Member',
+          [member.firstName, member.lastName].filter(Boolean).join(" ") ||
+          "Unnamed Member",
       })),
     [membersResponse]
   );
@@ -176,9 +177,7 @@ const Maintenance = () => {
   const maintainers = maintainersResponse ?? [];
 
   const isLoadingRepairOptions =
-    isLoadingMembers ||
-    isLoadingMaintainers ||
-    isLoadingIssueTypes;
+    isLoadingMembers || isLoadingMaintainers || isLoadingIssueTypes;
 
   const [showCreateModal, setShowCreateModal] = useState(false);
 
@@ -189,18 +188,18 @@ const Maintenance = () => {
     try {
       await createAdminRepair(formData);
 
-      toast.success('Repair request created successfully.');
+      toast.success("Repair request created successfully.");
 
       setShowCreateModal(false);
 
       await refetch();
     } catch (createError) {
-      console.error('CREATE REPAIR ERROR:', createError);
+      console.error("CREATE REPAIR ERROR:", createError);
 
       const message =
         createError instanceof Error
           ? createError.message
-          : 'Unable to create repair request.';
+          : "Unable to create repair request.";
 
       toast.error(message);
     }
@@ -209,7 +208,7 @@ const Maintenance = () => {
   // The approval hook is tied to the selected ID. The table action opens the
   // details modal first, so the hook has the correct ID before approval runs.
   const { callApi: approveRepair, isLoading: isApproving } = useApproveRepair(
-    selectedRepairId || ''
+    selectedRepairId || ""
   );
 
   const repairs = extractRepairs(repairsResponse);
@@ -221,21 +220,21 @@ const Maintenance = () => {
     return repairs
       .filter((request) => {
         const searchableText = [
-          request.property?.name || '',
-          request.unit?.name || '',
-          request.issueType || '',
+          request.property?.name || "",
+          request.unit?.name || "",
+          request.issueType || "",
           getMaintainerName(request.maintainer),
-          request.notes || '',
-          request.status || '',
+          request.notes || "",
+          request.status || "",
         ]
-          .join(' ')
+          .join(" ")
           .toLowerCase();
 
         return searchableText.includes(query);
       })
       .filter((request) => {
         return (
-          statusFilter === 'All Request' ||
+          statusFilter === "All Request" ||
           request.status?.toUpperCase() === statusFilter
         );
       });
@@ -259,9 +258,9 @@ const Maintenance = () => {
       const target = event.target as HTMLElement;
 
       if (
-        !target.closest('.column-menu-container') &&
-        !target.closest('.export-menu-container') &&
-        !target.closest('.filter-menu-container')
+        !target.closest(".column-menu-container") &&
+        !target.closest(".export-menu-container") &&
+        !target.closest(".filter-menu-container")
       ) {
         setShowColumnMenu(false);
         setShowExportMenu(false);
@@ -269,8 +268,8 @@ const Maintenance = () => {
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const closeDetails = () => {
@@ -287,12 +286,12 @@ const Maintenance = () => {
     if (!selectedRepairId) return;
 
     const result = await Swal.fire({
-      title: 'Approve Repair Request?',
-      text: 'Are you sure you want to approve this repair request?',
-      icon: 'question',
+      title: "Approve Repair Request?",
+      text: "Are you sure you want to approve this repair request?",
+      icon: "question",
       showCancelButton: true,
-      confirmButtonText: 'Yes, approve',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: "Yes, approve",
+      cancelButtonText: "Cancel",
       confirmButtonColor: BRAND,
     });
 
@@ -300,12 +299,12 @@ const Maintenance = () => {
 
     try {
       await approveRepair({});
-      toast.success('Repair request approved successfully');
+      toast.success("Repair request approved successfully");
       await refetch();
       closeDetails();
     } catch (approveError) {
-      console.error('APPROVE REPAIR ERROR:', approveError);
-      toast.error('Unable to approve repair request. Please try again.');
+      console.error("APPROVE REPAIR ERROR:", approveError);
+      toast.error("Unable to approve repair request. Please try again.");
     }
   };
 
@@ -332,13 +331,167 @@ const Maintenance = () => {
     }
   );
 
+  // ---- Export (runs entirely in the browser) ----
+  const exportColumns = COLUMNS.filter(
+    ({ id }) => id !== "Actions" && visibleColumns.includes(id)
+  );
+  const canExport = filteredRequests.length > 0 && exportColumns.length > 0;
+
+  const cellValue = (
+    request: (typeof repairs)[number],
+    column: string
+  ): string => {
+    switch (column) {
+      case "Property":
+        return request.property?.name || "—";
+      case "Unit":
+        return request.unit?.name || "—";
+      case "Type":
+        return request.issueType || "—";
+      case "Maintainer":
+        return getMaintainerName(request.maintainer);
+      case "Request Date":
+        return formatDate(request.requestDate);
+      case "Attachment":
+        return request.issueDocument ? "Attached" : "—";
+      case "Status":
+        return request.status?.replace(/_/g, " ") || "Unknown";
+      default:
+        return "";
+    }
+  };
+
+  const exportXlsx = () => {
+    const headers = exportColumns.map(({ label }) => label);
+    const rows = filteredRequests.map((request) =>
+      Object.fromEntries(
+        exportColumns.map(({ id, label }) => [label, cellValue(request, id)])
+      )
+    );
+
+    const sheet = XLSX.utils.json_to_sheet(rows, { header: headers });
+    sheet["!cols"] = headers.map((header) => ({
+      wch:
+        Math.max(
+          header.length,
+          ...rows.map((row) => String(row[header] ?? "").length)
+        ) + 4,
+    }));
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, "Maintenance Requests");
+    XLSX.writeFile(workbook, "maintenance-requests.xlsx");
+  };
+
+  const exportPdf = () => {
+    // Must open synchronously inside the click, or pop-up blockers stop it
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      toast.error("Please allow pop-ups to export the PDF.");
+      return;
+    }
+
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"']/g, (char) => {
+        const entities: Record<string, string> = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        };
+        return entities[char];
+      });
+
+    const head = exportColumns
+      .map(({ label }) => `<th>${escapeHtml(label)}</th>`)
+      .join("");
+    const body = filteredRequests
+      .map(
+        (request) =>
+          `<tr>${exportColumns
+            .map(({ id }) => `<td>${escapeHtml(cellValue(request, id))}</td>`)
+            .join("")}</tr>`
+      )
+      .join("");
+
+    printWindow.document.write(`<!DOCTYPE html>
+<html>
+  <head>
+    <title>Maintenance Requests Report</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 30px; color: #393939; }
+      h1 { font-size: 22px; margin-bottom: 8px; }
+      p { color: #727272; font-size: 12px; margin-bottom: 24px; }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      th, td { border: 1px solid #e3e3e3; padding: 10px; text-align: left; }
+      th { background: #f5f5f5; font-weight: bold; }
+      tr { page-break-inside: avoid; }
+      @media print {
+        body { padding: 0; }
+        @page { size: landscape; margin: 15mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Maintenance Requests Report</h1>
+    <p>Generated: ${new Date().toLocaleString()} | Total records: ${
+      filteredRequests.length
+    }</p>
+    <table>
+      <thead><tr>${head}</tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+  </body>
+</html>`);
+
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => printWindow.print(), 250);
+  };
+
+  const copyData = async () => {
+    const text = [
+      exportColumns.map(({ label }) => label).join("\t"),
+      ...filteredRequests.map((request) =>
+        exportColumns.map(({ id }) => cellValue(request, id)).join("\t")
+      ),
+    ].join("\n");
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (!copied) throw new Error("Copy failed");
+      }
+      toast.success("Copied to clipboard");
+    } catch {
+      toast.error("Unable to copy. Please try again.");
+    }
+  };
+
+  const runExport = async (format: "Excel" | "PDF" | "Copy") => {
+    setShowExportMenu(false);
+    if (format === "Excel") exportXlsx();
+    else if (format === "PDF") exportPdf();
+    else await copyData();
+  };
+
   return (
     <div className="space-y-4">
       {/* Section heading */}
       <div className="flex items-center justify-between">
         <h2
           className="text-[16px] font-medium text-foreground"
-          style={{ ...FONT, color: '#4c4c4c' }}
+          style={{ ...FONT, color: "#4c4c4c" }}
         >
           Maintenance Request
         </h2>
@@ -357,7 +510,7 @@ const Maintenance = () => {
         className="border border-border bg-card"
         style={{
           borderRadius: 12,
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+          boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
         }}
       >
         <CardContent className="p-4">
@@ -370,7 +523,7 @@ const Maintenance = () => {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search by name..."
                 className="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-brand-text/20"
-                style={{ ...FONT, borderColor: '#e3e3e3' }}
+                style={{ ...FONT, borderColor: "#e3e3e3" }}
               />
             </div>
 
@@ -380,7 +533,7 @@ const Maintenance = () => {
                 type="button"
                 onClick={() => setShowColumnMenu((visible) => !visible)}
                 className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted"
-                style={{ ...FONT, borderColor: '#e3e3e3' }}
+                style={{ ...FONT, borderColor: "#e3e3e3" }}
               >
                 <FileSpreadsheet className="h-4 w-4" />
                 Column Visibility
@@ -390,9 +543,9 @@ const Maintenance = () => {
               {showColumnMenu && (
                 <div
                   className="absolute left-0 top-full z-10 mt-1 w-48 rounded-lg border border-border bg-card p-2 shadow-lg"
-                  style={{ borderColor: '#e3e3e3' }}
+                  style={{ borderColor: "#e3e3e3" }}
                 >
-                  {COLUMNS.filter(({ id }) => id !== 'Actions').map(
+                  {COLUMNS.filter(({ id }) => id !== "Actions").map(
                     (column) => (
                       <label
                         key={column.id}
@@ -422,7 +575,7 @@ const Maintenance = () => {
                 type="button"
                 onClick={() => setShowFilterMenu((visible) => !visible)}
                 className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted"
-                style={{ ...FONT, borderColor: '#e3e3e3' }}
+                style={{ ...FONT, borderColor: "#e3e3e3" }}
               >
                 {
                   STATUS_OPTIONS.find(({ value }) => value === statusFilter)
@@ -434,7 +587,7 @@ const Maintenance = () => {
               {showFilterMenu && (
                 <div
                   className="absolute left-0 top-full z-10 mt-1 w-40 rounded-lg border border-border bg-card p-1 shadow-lg"
-                  style={{ borderColor: '#e3e3e3' }}
+                  style={{ borderColor: "#e3e3e3" }}
                 >
                   {STATUS_OPTIONS.map((option) => (
                     <button
@@ -460,7 +613,7 @@ const Maintenance = () => {
                 type="button"
                 onClick={() => setShowExportMenu((visible) => !visible)}
                 className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-muted"
-                style={{ ...FONT, borderColor: '#e3e3e3' }}
+                style={{ ...FONT, borderColor: "#e3e3e3" }}
               >
                 <FileText className="h-4 w-4" />
                 Export
@@ -470,17 +623,16 @@ const Maintenance = () => {
               {showExportMenu && (
                 <div
                   className="absolute left-0 top-full z-10 mt-1 w-32 rounded-lg border border-border bg-card p-1 shadow-lg"
-                  style={{ borderColor: '#e3e3e3' }}
+                  style={{ borderColor: "#e3e3e3" }}
                 >
-                  {['Excel', 'PDF', 'Copy'].map((format) => (
+                  {(["Excel", "PDF", "Copy"] as const).map((format) => (
                     <button
                       key={format}
                       type="button"
-                      className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light"
+                      disabled={!canExport}
+                      className="w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-light disabled:opacity-50"
                       style={FONT}
-                      onClick={() =>
-                        toast.info(`${format} export is not connected yet.`)
-                      }
+                      onClick={() => void runExport(format)}
                     >
                       {format}
                     </button>
@@ -495,7 +647,7 @@ const Maintenance = () => {
             <TableHeader>
               <TableRow>
                 {COLUMNS.filter(
-                  ({ id }) => id === 'Actions' || visibleColumns.includes(id)
+                  ({ id }) => id === "Actions" || visibleColumns.includes(id)
                 ).map((column) => (
                   <TableHead key={column.id}>{column.label}</TableHead>
                 ))}
@@ -521,7 +673,7 @@ const Maintenance = () => {
                     <p className="text-red-500">
                       {error instanceof Error
                         ? error.message
-                        : 'Failed to load repair requests.'}
+                        : "Failed to load repair requests."}
                     </p>
                     <button
                       type="button"
@@ -544,29 +696,29 @@ const Maintenance = () => {
               ) : (
                 currentRequests.map((request) => (
                   <TableRow key={request.id}>
-                    {visibleColumns.includes('Property') && (
-                      <TableCell>{request.property?.name || '—'}</TableCell>
+                    {visibleColumns.includes("Property") && (
+                      <TableCell>{request.property?.name || "—"}</TableCell>
                     )}
 
-                    {visibleColumns.includes('Unit') && (
-                      <TableCell>{request.unit?.name || '—'}</TableCell>
+                    {visibleColumns.includes("Unit") && (
+                      <TableCell>{request.unit?.name || "—"}</TableCell>
                     )}
 
-                    {visibleColumns.includes('Type') && (
-                      <TableCell>{request.issueType || '—'}</TableCell>
+                    {visibleColumns.includes("Type") && (
+                      <TableCell>{request.issueType || "—"}</TableCell>
                     )}
 
-                    {visibleColumns.includes('Maintainer') && (
+                    {visibleColumns.includes("Maintainer") && (
                       <TableCell>
                         {getMaintainerName(request.maintainer)}
                       </TableCell>
                     )}
 
-                    {visibleColumns.includes('Request Date') && (
+                    {visibleColumns.includes("Request Date") && (
                       <TableCell>{formatDate(request.requestDate)}</TableCell>
                     )}
 
-                    {visibleColumns.includes('Attachment') && (
+                    {visibleColumns.includes("Attachment") && (
                       <TableCell>
                         {request.issueDocument ? (
                           <a
@@ -579,12 +731,12 @@ const Maintenance = () => {
                             <Download className="h-4 w-4" />
                           </a>
                         ) : (
-                          '—'
+                          "—"
                         )}
                       </TableCell>
                     )}
 
-                    {visibleColumns.includes('Status') && (
+                    {visibleColumns.includes("Status") && (
                       <TableCell>
                         <span
                           className="rounded-full px-2 py-1 text-xs font-medium"
@@ -593,7 +745,7 @@ const Maintenance = () => {
                             ...getStatusBadgeStyle(request.status),
                           }}
                         >
-                          {request.status?.replace(/_/g, ' ') || 'Unknown'}
+                          {request.status?.replace(/_/g, " ") || "Unknown"}
                         </span>
                       </TableCell>
                     )}
@@ -651,7 +803,7 @@ const Maintenance = () => {
             value={pageSize}
             onChange={(event) => setPageSize(Number(event.target.value))}
             className="rounded border border-border bg-card px-2 py-1 text-sm"
-            style={{ ...FONT, borderColor: '#e3e3e3' }}
+            style={{ ...FONT, borderColor: "#e3e3e3" }}
           >
             {[10, 25, 50].map((size) => (
               <option key={size} value={size}>
@@ -689,9 +841,9 @@ const Maintenance = () => {
               onClick={() => goToPage(page)}
               className="rounded border border-border px-3 py-1.5 text-sm"
               style={{
-                borderColor: '#e3e3e3',
-                backgroundColor: safeCurrentPage === page ? BRAND : 'white',
-                color: safeCurrentPage === page ? 'white' : 'inherit',
+                borderColor: "#e3e3e3",
+                backgroundColor: safeCurrentPage === page ? BRAND : "white",
+                color: safeCurrentPage === page ? "white" : "inherit",
               }}
             >
               {page}
@@ -737,7 +889,7 @@ const Maintenance = () => {
             <div className="space-y-4 text-sm" style={FONT}>
               <div>
                 <p className="text-gray-500">Issue Type</p>
-                <p className="font-medium">{repairDetails.issueType || '—'}</p>
+                <p className="font-medium">{repairDetails.issueType || "—"}</p>
               </div>
 
               <div>
@@ -750,14 +902,14 @@ const Maintenance = () => {
               <div>
                 <p className="text-gray-500">Maintainer Email</p>
                 <p className="font-medium">
-                  {repairDetails.maintainer?.email || '—'}
+                  {repairDetails.maintainer?.email || "—"}
                 </p>
               </div>
 
               <div>
                 <p className="text-gray-500">Phone Number</p>
                 <p className="font-medium">
-                  {repairDetails.maintainer?.phoneNumber || '—'}
+                  {repairDetails.maintainer?.phoneNumber || "—"}
                 </p>
               </div>
 
@@ -771,7 +923,7 @@ const Maintenance = () => {
               <div>
                 <p className="text-gray-500">Notes</p>
                 <p className="font-medium">
-                  {repairDetails.notes || 'No notes'}
+                  {repairDetails.notes || "No notes"}
                 </p>
               </div>
 
@@ -781,7 +933,7 @@ const Maintenance = () => {
                   className="inline-block rounded-full px-3 py-1 text-xs font-medium"
                   style={getStatusBadgeStyle(repairDetails.status)}
                 >
-                  {repairDetails.status?.replace(/_/g, ' ') || 'Unknown'}
+                  {repairDetails.status?.replace(/_/g, " ") || "Unknown"}
                 </span>
               </div>
 
@@ -798,7 +950,7 @@ const Maintenance = () => {
                 </div>
               )}
 
-              {repairDetails.status === 'PENDING' && (
+              {repairDetails.status === "PENDING" && (
                 <button
                   type="button"
                   disabled={isApproving}
@@ -806,7 +958,7 @@ const Maintenance = () => {
                   className="w-full rounded-lg py-3 text-white disabled:opacity-50"
                   style={{ backgroundColor: BRAND }}
                 >
-                  {isApproving ? 'Approving...' : 'Approve Request'}
+                  {isApproving ? "Approving..." : "Approve Request"}
                 </button>
               )}
             </div>
