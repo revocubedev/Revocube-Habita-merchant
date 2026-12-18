@@ -17,6 +17,7 @@ import {
 import * as XLSX from "xlsx";
 import RowActionsMenu, { RowAction } from "@/components/ui/RowActionsMenu";
 import Button from "@/components/ui/Button";
+import { useGetPendingEstateJoinRequestCount } from "@/api/api_controllers/joinRequests";
 import Input from "@/components/ui/Input";
 import {
   type Member,
@@ -167,6 +168,8 @@ const MemberActions = ({
 
 const Members = () => {
   const navigate = useNavigate();
+  const { data: pendingJoinRequestCount = 0 } =
+    useGetPendingEstateJoinRequestCount();
   const [searchQuery, setSearchQuery] = useState("");
   const [showColumnMenu, setShowColumnMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -492,6 +495,12 @@ const Members = () => {
           onClick={() => navigate("join-requests")}
         >
           Join Requests
+          {pendingJoinRequestCount > 0 && (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white">
+              {pendingJoinRequestCount}
+              <span className="sr-only"> pending</span>
+            </span>
+          )}
         </Button>
       </div>
 
