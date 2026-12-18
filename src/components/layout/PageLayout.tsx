@@ -1,6 +1,7 @@
 import Breadcrumbs from './Breadcrumbs';
 import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { EstateContent } from '@/lib/staffPermissions';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import type { Theme } from '@/types';
@@ -38,7 +39,7 @@ const PageLayout = ({ theme, toggleTheme }: PageLayoutProps) => {
 
         <main className="flex-1 p-4 lg:p-8 overflow-x-hidden animate-slide-up">
           <Breadcrumbs />
-          <Outlet />
+          <EstateContent />
         </main>
       </div>
     </div>

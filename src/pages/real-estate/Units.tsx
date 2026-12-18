@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { confirmAction } from '@/lib/dialog';
@@ -14,12 +15,17 @@ import ViewUnitModal from '@/components/units/ViewUnitModal';
 
 const fmt = (v: string | number) => `₦${Number(v || 0).toLocaleString()}`;
 
-const DeleteUnitAction = ({ id, onClose }: { id: string; onClose: () => void }) => {
+const DeleteUnitAction = ({ id, closeMenu }: { id: string; closeMenu: () => void }) => {
   const { deleteUnit, isLoading } = useDeleteUnit(id);
   return (
     <RowAction danger disabled={isLoading} onClick={async () => {
+      closeMenu();
       if (!(await confirmAction('Delete this unit?'))) return;
-      try { await deleteUnit(); } finally { onClose(); }
+      try {
+        await deleteUnit();
+      } catch {
+        // The API manager displays the error.
+      }
     }}>
       <Trash2 className="w-4 h-4" />
       {isLoading ? 'Deleting...' : 'Delete'}
@@ -75,21 +81,23 @@ const Units = () => {
         >
           Unit List
         </h2>
-        <button
-          onClick={() => {
-            setEditing(null);
-            setFormOpen(true);
-          }}
-          className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
-          style={{
-            fontFamily: "Poppins",
-            borderRadius: "8px",
-            backgroundColor: "#f30100",
-            border: "none",
-          }}
-        >
-          + Create Unit
-        </button>
+        <StaffAction permissions={['unit:create']}>
+          <button
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+            className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
+            style={{
+              fontFamily: "Poppins",
+              borderRadius: "8px",
+              backgroundColor: "#f30100",
+              border: "none",
+            }}
+          >
+            + Create Unit
+          </button>
+        </StaffAction>
       </div>
 
       {/* Data Table with Toolbar */}
@@ -281,18 +289,22 @@ const Units = () => {
                               View
                             </RowAction>
 
-                            <RowAction
-                              onClick={() => {
-                                close();
-                                setEditing(unit);
-                                setFormOpen(true);
-                              }}
-                            >
-                              <Edit className="h-4 w-4" />
-                              Edit
-                            </RowAction>
+                            <StaffAction permissions={['unit:update']}>
+                              <RowAction
+                                onClick={() => {
+                                  close();
+                                  setEditing(unit);
+                                  setFormOpen(true);
+                                }}
+                              >
+                                <Edit className="h-4 w-4" />
+                                Edit
+                              </RowAction>
+                            </StaffAction>
 
-                            <DeleteUnitAction id={unit.id} onClose={close} />
+                            <StaffAction permissions={['unit:delete']}>
+                              <DeleteUnitAction id={unit.id} closeMenu={close} />
+                            </StaffAction>
                           </>
                         )}
                       </RowActionsMenu>

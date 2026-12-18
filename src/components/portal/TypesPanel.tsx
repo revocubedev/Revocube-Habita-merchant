@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { useState } from 'react';
@@ -73,18 +74,20 @@ const TypesPanel = ({ category, label }: TypesPanelProps) => {
         >
           {label} Types
         </h2>
-        <button
-          onClick={() => setIsCreateOpen(true)}
-          className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
-          style={{
-            fontFamily: 'Poppins',
-            borderRadius: '8px',
-            backgroundColor: '#f30100',
-            border: 'none',
-          }}
-        >
-          + Create {label} Type
-        </button>
+        <StaffAction permissions={['types:create', 'type:create']}>
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            className="text-sm text-white transition-colors flex items-center gap-2 px-4 py-2"
+            style={{
+              fontFamily: 'Poppins',
+              borderRadius: '8px',
+              backgroundColor: '#f30100',
+              border: 'none',
+            }}
+          >
+            + Create {label} Type
+          </button>
+        </StaffAction>
       </div>
 
       <Card
@@ -181,25 +184,29 @@ const TypesPanel = ({ category, label }: TypesPanelProps) => {
                     <RowActionsMenu>
                       {(close) => (
                         <>
-                          <RowAction
-                            onClick={() => {
-                              close();
-                              setEditingType(t);
-                            }}
-                          >
-                            <Edit className="w-4 h-4" />
-                            Edit
-                          </RowAction>
-                          <RowAction
-                            danger
-                            onClick={() => {
-                              close();
-                              setDeletingType(t);
-                            }}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            Delete
-                          </RowAction>
+                          <StaffAction permissions={['types:update', 'type:update']}>
+                            <RowAction
+                              onClick={() => {
+                                close();
+                                setEditingType(t);
+                              }}
+                            >
+                              <Edit className="w-4 h-4" />
+                              Edit
+                            </RowAction>
+                          </StaffAction>
+                          <StaffAction permissions={['types:delete', 'type:delete']}>
+                            <RowAction
+                              danger
+                              onClick={() => {
+                                close();
+                                setDeletingType(t);
+                              }}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              Delete
+                            </RowAction>
+                          </StaffAction>
                         </>
                       )}
                     </RowActionsMenu>

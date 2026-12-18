@@ -1,3 +1,4 @@
+import { StaffAction, useStaffPermissions } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { confirmAction, showAlert } from '@/lib/dialog';
@@ -114,52 +115,60 @@ const MemberActions = ({
             View
           </RowAction>
 
-          <RowAction
-            disabled={isBusy}
-            onClick={() =>
-              run(
-                suspend.suspendEstateMember,
-                "Suspending",
-                close,
-                true
-              )
-            }
-          >
-            <img src="/assets/edit.svg" alt="" width={16} height={16} />
-            {suspend.isLoading ? "Suspending..." : "Suspend"}
-          </RowAction>
-          <RowAction
-            disabled={isBusy}
-            onClick={() =>
-              run(
-                unsuspend.unsuspendEstateMember,
-                "Unsuspending",
-                close
-              )
-            }
-          >
-            <img src="/assets/edit.svg" alt="" width={16} height={16} />
-            {unsuspend.isLoading ? "Unsuspending..." : "Unsuspend"}
-          </RowAction>
-          <RowAction
-            disabled={isBusy}
-            onClick={() =>
-              run(restore.restoreEstateMember, "Restoring", close)
-            }
-          >
-            <img src="/assets/view.svg" alt="" width={16} height={16} />
-            {restore.isLoading ? "Restoring..." : "Restore"}
-          </RowAction>
-          <RowAction
-            danger
-            disabled={isBusy}
-            onClick={() =>
-              run(remove.removeEstateMember, "Removing", close, true)
-            }
-          >
-            <img src="/assets/delete.svg" alt="" width={16} height={16} />
-            {remove.isLoading ? "Removing..." : "Remove"}
-          </RowAction>
+          <StaffAction permissions={['member:update', 'members:update', 'tenant:update']}>
+            <RowAction
+              disabled={isBusy}
+              onClick={() =>
+                run(
+                  suspend.suspendEstateMember,
+                  "Suspending",
+                  close,
+                  true
+                )
+              }
+            >
+              <img src="/assets/edit.svg" alt="" width={16} height={16} />
+              {suspend.isLoading ? "Suspending..." : "Suspend"}
+            </RowAction>
+          </StaffAction>
+          <StaffAction permissions={['member:update', 'members:update', 'tenant:update']}>
+            <RowAction
+              disabled={isBusy}
+              onClick={() =>
+                run(
+                  unsuspend.unsuspendEstateMember,
+                  "Unsuspending",
+                  close
+                )
+              }
+            >
+              <img src="/assets/edit.svg" alt="" width={16} height={16} />
+              {unsuspend.isLoading ? "Unsuspending..." : "Unsuspend"}
+            </RowAction>
+          </StaffAction>
+          <StaffAction permissions={['member:update', 'members:update', 'tenant:update']}>
+            <RowAction
+              disabled={isBusy}
+              onClick={() =>
+                run(restore.restoreEstateMember, "Restoring", close)
+              }
+            >
+              <img src="/assets/view.svg" alt="" width={16} height={16} />
+              {restore.isLoading ? "Restoring..." : "Restore"}
+            </RowAction>
+          </StaffAction>
+          <StaffAction permissions={['member:delete', 'members:delete', 'tenant:delete']}>
+            <RowAction
+              danger
+              disabled={isBusy}
+              onClick={() =>
+                run(remove.removeEstateMember, "Removing", close, true)
+              }
+            >
+              <img src="/assets/delete.svg" alt="" width={16} height={16} />
+              {remove.isLoading ? "Removing..." : "Remove"}
+            </RowAction>
+          </StaffAction>
         </>
       )}
     </RowActionsMenu>
@@ -167,9 +176,10 @@ const MemberActions = ({
 };
 
 const Members = () => {
+  const { can } = useStaffPermissions();
   const navigate = useNavigate();
   const { data: pendingJoinRequestCount = 0 } =
-    useGetPendingEstateJoinRequestCount();
+    useGetPendingEstateJoinRequestCount(can('join-request:view'));
   const [searchQuery, setSearchQuery] = useState("");
   const [showColumnMenu, setShowColumnMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -489,19 +499,21 @@ const Members = () => {
         >
           Members List
         </h2>
-        <Button
-          variant="outline"
-          className="border-brand-text"
-          onClick={() => navigate("join-requests")}
-        >
-          Join Requests
-          {pendingJoinRequestCount > 0 && (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white">
-              {pendingJoinRequestCount}
-              <span className="sr-only"> pending</span>
-            </span>
-          )}
-        </Button>
+        <StaffAction permissions={['join-request:view']}>
+          <Button
+            variant="outline"
+            className="border-brand-text"
+            onClick={() => navigate("join-requests")}
+          >
+            Join Requests
+            {pendingJoinRequestCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white">
+                {pendingJoinRequestCount}
+                <span className="sr-only"> pending</span>
+              </span>
+            )}
+          </Button>
+        </StaffAction>
       </div>
 
       <Card

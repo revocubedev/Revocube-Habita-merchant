@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState, { CardSkeletons } from '@/components/ui/LoadingState';
 import FileUpload from '@/components/ui/FileUpload';
 import Select from '@/components/ui/Select';
@@ -916,23 +917,27 @@ const Properties = () => {
           Property List
         </h1>
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            disabled={!code}
-            onClick={() => setBulkUploadOpen(true)}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-text bg-white px-4 py-3 text-sm font-medium leading-5 text-brand-text hover:bg-[#fff5f5] disabled:opacity-50"
-          >
-            Bulk Upload
-          </button>
-          <button
-            type="button"
-            disabled={!code}
-            onClick={() => openProperty('create')}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-text px-4 py-3 text-sm font-medium leading-5 text-white hover:bg-brand-text/90 disabled:opacity-50"
-          >
-            <PropertyIcon name="plus" size={18} />
-            Create Property
-          </button>
+          <StaffAction permissions={['property:create']}>
+            <button
+              type="button"
+              disabled={!code}
+              onClick={() => setBulkUploadOpen(true)}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-text bg-white px-4 py-3 text-sm font-medium leading-5 text-brand-text hover:bg-[#fff5f5] disabled:opacity-50"
+            >
+              Bulk Upload
+            </button>
+          </StaffAction>
+          <StaffAction permissions={['property:create']}>
+            <button
+              type="button"
+              disabled={!code}
+              onClick={() => openProperty('create')}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-text px-4 py-3 text-sm font-medium leading-5 text-white hover:bg-brand-text/90 disabled:opacity-50"
+            >
+              <PropertyIcon name="plus" size={18} />
+              Create Property
+            </button>
+          </StaffAction>
         </div>
       </div>
       <section
@@ -1040,26 +1045,30 @@ const Properties = () => {
                             <PropertyIcon name="view" size={14} />
                             View
                           </RowAction>
-                          <RowAction
-                            className="h-9 shrink-0 rounded-[5px] px-4 py-2 text-sm font-normal leading-5 text-[#5f5f5f]"
-                            onClick={() => {
-                              close();
-                              openProperty('edit', property.id);
-                            }}
-                          >
-                            <PropertyIcon name="edit" size={14} />
-                            Edit
-                          </RowAction>
-                          <RowAction
-                            className="h-9 shrink-0 rounded-[5px] bg-[#ffedee] px-4 py-2 text-sm font-normal leading-5 text-[#ff383c] hover:bg-[#ffdde0]"
-                            onClick={() => {
-                              close();
-                              setDeleting(property);
-                            }}
-                          >
-                            <PropertyIcon name="delete" size={14} />
-                            Delete
-                          </RowAction>
+                          <StaffAction permissions={['property:update']}>
+                            <RowAction
+                              className="h-9 shrink-0 rounded-[5px] px-4 py-2 text-sm font-normal leading-5 text-[#5f5f5f]"
+                              onClick={() => {
+                                close();
+                                openProperty('edit', property.id);
+                              }}
+                            >
+                              <PropertyIcon name="edit" size={14} />
+                              Edit
+                            </RowAction>
+                          </StaffAction>
+                          <StaffAction permissions={['property:delete']}>
+                            <RowAction
+                              className="h-9 shrink-0 rounded-[5px] bg-[#ffedee] px-4 py-2 text-sm font-normal leading-5 text-[#ff383c] hover:bg-[#ffdde0]"
+                              onClick={() => {
+                                close();
+                                setDeleting(property);
+                              }}
+                            >
+                              <PropertyIcon name="delete" size={14} />
+                              Delete
+                            </RowAction>
+                          </StaffAction>
                         </>
                       )}
                     </RowActionsMenu>

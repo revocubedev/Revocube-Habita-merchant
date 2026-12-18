@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState } from "react";
 import Button from "@/components/ui/Button";
@@ -113,29 +114,35 @@ const RequestAction = ({ request, onView }: RequestActionProps) => {
           <>
             {isPending && (
               <>
-                <RowAction onClick={() => openConfirmation("APPROVE", close)}>
-                  <Check className="h-4 w-4 text-green-600" />
-                  Approve
-                </RowAction>
+                <StaffAction permissions={['join-request:update']}>
+                  <RowAction onClick={() => openConfirmation("APPROVE", close)}>
+                    <Check className="h-4 w-4 text-green-600" />
+                    Approve
+                  </RowAction>
+                </StaffAction>
 
-                <RowAction
-                  danger
-                  onClick={() => openConfirmation("REJECT", close)}
-                >
-                  <X className="h-4 w-4" />
-                  Reject
-                </RowAction>
+                <StaffAction permissions={['join-request:update']}>
+                  <RowAction
+                    danger
+                    onClick={() => openConfirmation("REJECT", close)}
+                  >
+                    <X className="h-4 w-4" />
+                    Reject
+                  </RowAction>
+                </StaffAction>
               </>
             )}
 
             {isApproved && (
-              <RowAction
-                danger
-                onClick={() => openConfirmation("MOVE_OUT", close)}
-              >
-                <LogOut className="h-4 w-4" />
-                Move Out
-              </RowAction>
+              <StaffAction permissions={['join-request:update']}>
+                <RowAction
+                  danger
+                  onClick={() => openConfirmation("MOVE_OUT", close)}
+                >
+                  <LogOut className="h-4 w-4" />
+                  Move Out
+                </RowAction>
+              </StaffAction>
             )}
 
             <RowAction

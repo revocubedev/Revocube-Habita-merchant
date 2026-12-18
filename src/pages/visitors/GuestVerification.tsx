@@ -1,3 +1,4 @@
+import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { useState, useEffect } from 'react';
@@ -425,15 +426,17 @@ const GuestVerification = () => {
                             <Eye className="w-4 h-4" />
                             View details
                           </RowAction>
-                          <RowAction
-                            onClick={() => {
-                              close();
-                              setUpdatingGuest(guest);
-                            }}
-                          >
-                            <RefreshCw className="w-4 h-4" />
-                            Update status
-                          </RowAction>
+                          <StaffAction permissions={['guest:update', 'visitor:update']}>
+                            <RowAction
+                              onClick={() => {
+                                close();
+                                setUpdatingGuest(guest);
+                              }}
+                            >
+                              <RefreshCw className="w-4 h-4" />
+                              Update status
+                            </RowAction>
+                          </StaffAction>
                         </>
                       )}
                     </RowActionsMenu>
