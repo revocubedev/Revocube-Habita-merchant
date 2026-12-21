@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import {
   useEffect,
   useId,
@@ -36,7 +37,7 @@ export default function DatePicker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDismissibleOverlay(false);
   const [view, setView] = useState<View>('days');
   const [cursor, setCursor] = useState(() =>
     value ? parseDate(value) : new Date()

@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { useState } from 'react';
@@ -70,8 +71,8 @@ const LoggedHistory = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
   const [visibleColumns, setVisibleColumns] = useState([
     'Email',
     'Date',

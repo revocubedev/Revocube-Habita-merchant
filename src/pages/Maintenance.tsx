@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
@@ -35,7 +36,6 @@ import {
   useApproveRepair,
   useCreateAdminRepair,
   useGetRepairById,
-  useGetRepairMaintainers,
   useGetRepairs,
 } from '@/api/api_controllers/repairsController';
 import CreateRepairRequestModal from '@/components/portal/AddRepairRequestModal';
@@ -114,9 +114,9 @@ const getStatusBadgeStyle = (status: string) => {
 
 const Maintenance = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
-  const [showFilterMenu, setShowFilterMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
+  const [showFilterMenu, setShowFilterMenu] = useDismissibleOverlay(false);
   const [visibleColumns, setVisibleColumns] =
     useState<string[]>(DEFAULT_COLUMNS);
   const [currentPage, setCurrentPage] = useState(1);

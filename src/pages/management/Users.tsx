@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from 'react';
@@ -52,8 +53,8 @@ const Users = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
   const { user: me } = useAuth();
   const [viewingUser, setViewingUser] = useState<UserRecord | null>(null);
   const [suspendingUser, setSuspendingUser] = useState<UserRecord | null>(null);
