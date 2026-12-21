@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import {
   useEffect,
   useId,
@@ -22,7 +23,7 @@ export default function Select({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDismissibleOverlay(false);
   const [options, setOptions] = useState<Option[]>([]);
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState('');

@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
@@ -62,8 +63,8 @@ const columns = [
 
 const StaffVerification = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
   const [visibleColumns, setVisibleColumns] = useState([
     'Code',
     'Visitor',

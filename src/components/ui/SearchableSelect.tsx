@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 
@@ -37,7 +38,7 @@ const SearchableSelect = ({
   ariaLabel,
   className = "",
 }: SearchableSelectProps) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDismissibleOverlay(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 

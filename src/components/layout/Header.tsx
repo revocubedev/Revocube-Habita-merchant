@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
+import { useEffect, useRef } from 'react';
 import { Settings, ChevronDown, LogOut, Menu } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
@@ -16,7 +17,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const navigate = useNavigate();
   const { estateCode = '' } = useParams();
   const { user, logout } = useAuth();
-  const [showDropdown, setShowDropdown] = useState(false);
+  const [showDropdown, setShowDropdown] = useDismissibleOverlay(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown when clicking outside

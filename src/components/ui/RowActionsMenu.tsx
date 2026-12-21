@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreHorizontal } from 'lucide-react';
@@ -69,7 +70,7 @@ const RowActionsMenu = ({
   triggerIcon,
   panelStyle,
 }: RowActionsMenuProps) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDismissibleOverlay(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);

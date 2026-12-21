@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
@@ -103,7 +104,7 @@ function EditInvoice({ id, onClose, onSaved }: EditInvoiceProps) {
 
 const Invoices = () => {
   // Dropdown / Modal Visibility State
-  const [columnMenu, setColumnMenu] = useState(false);
+  const [columnMenu, setColumnMenu] = useDismissibleOverlay(false);
   const [accountsOpen, setAccountsOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);

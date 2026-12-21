@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from 'react';
@@ -42,7 +43,7 @@ const formatDate = (value?: string) => {
 };
 
 const NoticeBoard = () => {
-  const [showCardMenu, setShowCardMenu] = useState<string | null>(null);
+  const [showCardMenu, setShowCardMenu] = useDismissibleOverlay<string | null>(null);
   const [currentPage] = useState(1);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingNotice, setEditingNotice] = useState<Notice | null>(null);

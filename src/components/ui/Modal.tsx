@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { dismissTransientOverlays } from '@/lib/useDismissibleOverlay';
 
 const openPanels: (HTMLDivElement | null)[] = [];
 let scrollLocks = 0;
@@ -79,6 +80,7 @@ const Modal = ({
   const isDrawer = variant === 'drawer' || presentation === 'drawer';
   useEffect(() => {
     if (!isOpen) return;
+    dismissTransientOverlays();
     const previousFocus = document.activeElement as HTMLElement | null;
     const release = lockScroll();
     const panel = panelRef.current;

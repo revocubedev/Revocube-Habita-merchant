@@ -1,5 +1,5 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import Breadcrumbs from './Breadcrumbs';
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EstateContent } from '@/lib/staffPermissions';
 import Sidebar from './Sidebar';
@@ -13,7 +13,7 @@ interface PageLayoutProps {
 }
 
 const PageLayout = ({ theme, toggleTheme }: PageLayoutProps) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useDismissibleOverlay(false);
   const { logout } = useAuth();
   const navigate = useNavigate();
 

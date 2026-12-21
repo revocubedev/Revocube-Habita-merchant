@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import Select from '@/components/ui/Select';
 import LoadingState from '@/components/ui/LoadingState';
@@ -50,7 +51,7 @@ const formatDate = (value?: string) => {
 
 const Maintainers = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
 
   const [visibleColumns, setVisibleColumns] = useState([
     "Maintainer",

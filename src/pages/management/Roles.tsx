@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import { useState, useEffect } from 'react';
@@ -23,7 +24,7 @@ import RoleModal, { type Role } from '@/components/portal/RolesModal';
 
 const Roles = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [actionMenuId, setActionMenuId] = useState<string | null>(null);
+  const [actionMenuId, setActionMenuId] = useDismissibleOverlay<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [deletingRole, setDeletingRole] = useState<Role | null>(null);

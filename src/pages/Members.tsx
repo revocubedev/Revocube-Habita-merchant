@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction, useStaffPermissions } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
@@ -102,8 +103,8 @@ const MemberActions = ({
     close: () => void,
     confirm = false
   ) => {
-    if (confirm && !(await confirmAction(`${label} this member?`))) return;
     close();
+    if (confirm && !(await confirmAction(`${label} this member?`))) return;
     try {
       await action();
     } catch {
@@ -196,8 +197,8 @@ const Members = () => {
   const { data: pendingJoinRequestCount = 0 } =
     useGetPendingEstateJoinRequestCount(can('join-request:view'));
   const [searchQuery, setSearchQuery] = useState("");
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
   const [visibleColumns, setVisibleColumns] = useState([
     "Member Name",
     "Phone Number",

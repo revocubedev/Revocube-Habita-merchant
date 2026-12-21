@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import DatePicker from '@/components/ui/DatePicker';
 import LoadingState from '@/components/ui/LoadingState';
@@ -982,7 +983,7 @@ export default function Expense() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [showColumns, setShowColumns] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
   const [visibleColumns, setVisibleColumns] = useState<string[]>(columns);
 
   const [modal, setModal] = useState<{

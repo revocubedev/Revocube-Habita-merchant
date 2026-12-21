@@ -1,3 +1,4 @@
+import { useDismissibleOverlay } from '@/lib/useDismissibleOverlay';
 import { StaffAction } from '@/lib/staffPermissions';
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
@@ -35,8 +36,8 @@ const DeleteUnitAction = ({ id, closeMenu }: { id: string; closeMenu: () => void
 
 const Units = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [showColumnMenu, setShowColumnMenu] = useState(false);
-  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showColumnMenu, setShowColumnMenu] = useDismissibleOverlay(false);
+  const [showExportMenu, setShowExportMenu] = useDismissibleOverlay(false);
   const [visibleColumns, setVisibleColumns] = useState(['Unit', 'Rent Type', 'Rent', 'Rent Duration']);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
