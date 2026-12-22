@@ -1,7 +1,7 @@
 import LoadingState from '@/components/ui/LoadingState';
 import Select from '@/components/ui/Select';
 import { useEffect, useState } from 'react';
-import { Plus, Landmark } from 'lucide-react';
+import { Plus, Landmark, Trash2 } from "lucide-react";
 import Modal, { Field, inputCls } from '@/components/ui/Modal';
 import {
   useCreateReceivingAccount,
@@ -11,6 +11,7 @@ import {
   useRequestReceivingAccountOtp,
   ReceivingAccount,
 } from '@/api/api_controllers/receivingAccountController';
+import DeleteModal from "@/components/ui/DeleteModal";
 
 /** "Add Bank Account Details" popup. */
 export const AddBankAccountModal = ({
@@ -224,6 +225,7 @@ export const ReceivingAccountPicker = ({
 }) => {
   const { accounts, isLoading, isError } = useGetReceivingAccounts();
   const [addOpen, setAddOpen] = useState(false);
+  const [deleting, setDeleting] = useState<ReceivingAccount | null>(null);
 
   return (
     <div className="space-y-3">
@@ -259,6 +261,20 @@ export const ReceivingAccountPicker = ({
                 {a.accountNumber}, {a.bankName} · {a.gateway}
               </p>
             </div>
+            <button
+              type="button"
+              aria-label={`Delete ${a.accountName}`}
+              title="Delete account"
+              onClick={(e) => {
+                // inside a <label>: don't let this click also select the radio
+                e.preventDefault();
+                e.stopPropagation();
+                setDeleting(a);
+              }}
+              className="p-2 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-[#f30100]"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
             {onChange && (
               <input
                 type="radio"
@@ -266,7 +282,7 @@ export const ReceivingAccountPicker = ({
                 checked={value === a.id}
                 onChange={() => onChange(a.id)}
                 className="w-4 h-4"
-                style={{ accentColor: '#f30100' }}
+                style={{ accentColor: "#f30100" }}
               />
             )}
           </label>
@@ -276,7 +292,7 @@ export const ReceivingAccountPicker = ({
         type="button"
         onClick={() => setAddOpen(true)}
         className="flex items-center gap-1.5 text-sm font-medium"
-        style={{ color: '#f30100' }}
+        style={{ color: "#f30100" }}
       >
         <Plus className="w-4 h-4" /> Add New Account
       </button>
@@ -285,6 +301,21 @@ export const ReceivingAccountPicker = ({
         onClose={() => setAddOpen(false)}
         onCreated={(acc) => acc?.id && onChange?.(acc.id)}
       />
+      {deleting && (
+        <DeleteModal
+          key={deleting.id}
+          isOpen
+          onClose={() => setDeleting(null)}
+          endpoint={`receive-payments/${deleting.id}`}
+          queryKey={["get_receiving_accounts"]}
+          entity="Receiving Account"
+          itemName={`${deleting.accountName} (${deleting.accountNumber})`}
+          // if the deleted account was the selected one, clear the selection
+          onSuccess={() => {
+            if (value === deleting.id) onChange?.("");
+          }}
+        />
+      )}
     </div>
   );
 };
