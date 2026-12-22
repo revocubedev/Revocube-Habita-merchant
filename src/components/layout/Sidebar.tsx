@@ -6,6 +6,7 @@ import { useStaffPermissions } from '@/lib/staffPermissions';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { estatePath } from '@/lib/estateRoutes';
+import logo from '@/assets/spaces.png';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -143,25 +144,25 @@ const Sidebar = ({ isOpen, onToggle, onLogout }: SidebarProps) => {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed md:static z-50 inset-y-0 left-0 h-screen shrink-0 w-[276px] md:w-[220px] lg:w-[276px] bg-card border-r border-border flex-col transition-transform duration-300',
-          isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-          'flex'
+          "fixed md:static z-50 inset-y-0 left-0 h-screen shrink-0 w-[276px] md:w-[220px] lg:w-[276px] bg-card border-r border-border flex-col transition-transform duration-300",
+          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
+          "flex"
         )}
       >
         {/* Logo */}
         <div className="px-5 py-5 flex items-center gap-2.5 border-b border-border">
-          <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
+          {/* <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
             <span className="text-primary-foreground font-logo font-extrabold text-lg">
               R
             </span>
-          </div>
+          </div> */}
           <div>
             <div className="font-logo font-extrabold leading-none text-brand-text">
-              revocube
+              <img src={logo} className="w-[120px] h-25" alt="logo" />
             </div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
+            {/* <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
               spaces
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -177,7 +178,9 @@ const Sidebar = ({ isOpen, onToggle, onLogout }: SidebarProps) => {
               {displayInitial}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-semibold truncate">{displayName}</div>
+              <div className="text-xs font-semibold truncate">
+                {displayName}
+              </div>
               <div className="text-[10px] text-muted-foreground truncate">
                 {displayEmail}
               </div>
