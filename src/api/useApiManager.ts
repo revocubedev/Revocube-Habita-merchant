@@ -86,6 +86,12 @@ const useApiManager = ({
           throw new Error(`Unsupported HTTP method: ${method}`);
       }
 
+      if (/^text\/html\b/i.test(String(response.headers["content-type"]))) {
+        throw new ApiError(
+          "The server returned a web page instead of an API response. Please contact support.",
+          502
+        );
+      }
       setStatusCode(response.status);
       if (validateResponse) {
         try {

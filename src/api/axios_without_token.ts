@@ -1,12 +1,19 @@
 import axios from "axios";
 
-export const baseURL = "/api";
+// Only the Vite dev server proxies /api. Apache serves the built app directly.
+export const baseURL = import.meta.env.DEV
+  ? "/api"
+  : (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BASE_URL).replace(/\/+$/, "");
+
+export const apiHeaders = /^https?:\/\/[^/]+\.ngrok-free\.(app|dev)(\/|$)/i.test(baseURL)
+  ? { "ngrok-skip-browser-warning": "true" }
+  : {};
 
 const Axios = axios.create({
   baseURL,
   headers: {
     "Content-Type": "application/json",
-    "ngrok-skip-browser-warning": "true",
+    ...apiHeaders,
   },
   timeout: 60000,
 });

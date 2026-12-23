@@ -1,6 +1,6 @@
 import axios from "axios";
 import type {InternalAxiosRequestConfig } from "axios";
-import { baseURL } from "./axios_without_token";
+import { apiHeaders, baseURL } from "./axios_without_token";
 
 // Set this to your backend's refresh route. Leave null if there isn't one:
 // a 401 will then log the user out instead of attempting a refresh.
@@ -35,7 +35,7 @@ const isTokenExpiredOrExpiringSoon = (token: string, bufferSeconds = 10) => {
 export const axiosPlain = axios.create({
   baseURL,
   withCredentials: true,
-  headers: { "ngrok-skip-browser-warning": "true" },
+  headers: apiHeaders,
 });
 
 const axiosAuth = axios.create({
@@ -43,7 +43,7 @@ const axiosAuth = axios.create({
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    "ngrok-skip-browser-warning": "true",
+    ...apiHeaders,
   },
 });
 
